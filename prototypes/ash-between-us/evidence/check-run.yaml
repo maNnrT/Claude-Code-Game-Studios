@@ -1,0 +1,159 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-14 03:48:59"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: 2D vẽ tay, nét mực dày và mảng sơn phủ, đặt trong tro bụi hậu hạt nhân. Nhân vật và quái là chỗ sáng/tối rõ nhất màn hình, nền giữ trong dải hẹp hơn; viền sáng hổ phách tách người khỏi nền. Hình khối: người gầy, góc cạnh, vai lệch; quái phình và sai tỉ lệ. Bảng màu: tro xám-xanh (nền), vàng-xanh bệnh (vùng nhiễm xạ), hổ phách ấm (đèn, ghế nghỉ — chỗ an toàn), đỏ son *chỉ* cho nguy hiểm và máu; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào mặt, bàn tay và vũ khí; nền để thưa sau chỗ chơi. Một mật độ nét, một luật viền, một kiểu đổ bóng. Nét riêng: tro bay chậm trôi ngang màn hình suốt, dày thêm khi có quái gần. Mọi hình đều vẽ, không emoji, không hình tròn trơn."
+  - id: L2
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "References: Hades & Hades II (nét mực, mảng sơn, viền sáng) · The Last of Us Part II (chuyển chương giữa hai người đối đầu) · Hollow Knight (ghế nghỉ, bản đồ tự lấp dần)."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: `follow2d`, nhìn ngang; camera dẫn theo hướng đi, đứng yên qua các cú nhảy thường, dừng ở mép mỗi phòng."
+  - id: F1
+    result: pass
+    evidence: "evidence/look-embracer.png"
+    item: "Hai chương chơi lần lượt theo cốt truyện — người cha, rồi gã lang bạt — qua cùng một khu"
+  - id: F2
+    result: pass
+    evidence: "index.html extraSolid 4 world flags"
+    item: "Trạng thái thế giới mang sang: cửa mở/chặn, quái còn sống/đã chết, thuốc đã lấy; chương sau gặp đúng cái bạn để lại"
+  - id: F3
+    result: pass
+    evidence: "evidence/look-embracer.png"
+    item: "Bộ kỹ năng riêng, không khóa lối chơi: người cha (ngồi thấp im tiếng, ném gạch đánh lạc hướng, nạy cửa) · gã lang bạt (đòn nặng, đỡ-phản, đạp vỡ vật cản)"
+  - id: F4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "4 loại quái, mỗi loại một bóng dáng và một kiểu đe dọa khác nhau: Kẻ Nghe (mù, theo tiếng) · Chó Tro (nhìn, nhanh) · Kẻ Ôm (bọc giáp, chặn lối) · Mẹ Bào Tử (đứng yên, nhả khí độc) *(guessed — tên và loại)*"
+  - id: F5
+    result: pass
+    evidence: "evidence/look-embracer.png"
+    item: "Nón nhìn vẽ trên sàn + vòng tiếng động quanh người chơi; con quái thoáng thấy bạn thì dấu nghi ngờ đầy dần, không báo động ngay"
+  - id: F6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Ghế nghỉ (hồi máu, lưu, đánh dấu lối còn khóa) + bản đồ tự lấp dần theo từng phòng"
+  - id: F7
+    result: pass
+    evidence: "index.html extraSolid 3 crossings"
+    item: "Lock-key chéo: 3 chỗ nhân vật này mở đường cho nhân vật kia, mỗi chỗ đều có đường vòng đi được nhưng tốn công hơn"
+  - id: F8
+    result: pass
+    evidence: "index.html endingFor 3 endings"
+    item: "3 cái kết của thế giới, quyết bởi 2 cuộc đụng độ giữa hai người cộng với cảnh cuối *(inferred (strong))*"
+  - id: S1
+    result: pass
+    evidence: "index.html noiseCrouch 44 vs noiseWalk 124"
+    item: "lén lút, ẩn nấp · in the slice"
+  - id: S2
+    result: pass
+    evidence: "index.html hacDmg 3 hacHp 5"
+    item: "chiến đấu cận chiến mạnh mẽ · in the slice"
+  - id: S3
+    result: pass
+    evidence: "index.html 2 skill sets"
+    item: "kỹ năng đặc trưng gắn với xuất thân từng nhân vật · in the slice"
+  - id: S4
+    result: pass
+    evidence: "index.html state.world 5 carried flags"
+    item: "lựa chọn của nhân vật này ảnh hưởng nhân vật kia · in the slice"
+  - id: S5
+    result: pass
+    evidence: "index.html trustGood 5 trustMid 2"
+    item: "nhiều cái kết · in the slice"
+  - id: S6
+    result: pass
+    evidence: "index.html 1 lever opens 2 routes"
+    item: "thiết kế lock-key, mở đường cho nhau · in the slice"
+  - id: S7
+    result: pass
+    evidence: "index.html endChapterOne fade 1.6s"
+    item: "cốt truyện chuyển chương giữa hai nhân vật · in the slice"
+  - id: S8
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "con gái người cha · thin stand-in *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "*(guessed)* Mở ra ở một ghế nghỉ dưới hầm: người cha đang quấn áo quanh con gái ngủ."
+  - id: M2
+    result: pass
+    evidence: "index.html chapter caption 1 line"
+    item: "Không có chữ dạy — con bé ho một tiếng, và luồng gió kéo tro về phía lối ra bên phải."
+  - id: M3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Bạn đi, học nhảy qua một khe nứt sàn."
+  - id: M4
+    result: pass
+    evidence: "index.html room 1,1 enemies"
+    item: "Hành lang sau đó có con quái đầu tiên: Kẻ Nghe, mù, đi theo tiếng động — chạy thì nó quay phắt lại, ngồi thấp (S) thì vòng tròn tiếng động quanh chân bạn co lại và nó đi lướt qua."
+  - id: M5
+    result: pass
+    evidence: "index.html pryTime 1.15 noisePry 520"
+    item: "Cuối hành lang là một cửa cuốn kẹt nửa chừng; bấm E để nạy, cửa bật mở rất to, Kẻ Nghe lao tới, bạn chui lọt và cửa sập sau lưng."
+  - id: M6
+    result: pass
+    evidence: "index.html line 1072 caption"
+    item: "Màn hình dừng một nhịp, một dòng chữ nhỏ: \"Cửa cuốn khu B — đã mở.\""
+  - id: M7
+    result: pass
+    evidence: "index.html extraSolid 2,1 shutter tiles"
+    item: "Đó là mối nối: nó mở cho bạn, và nó cũng sẽ mở sẵn cho gã lang bạt ở chương sau — kể cả khi bạn không muốn vậy."
+  - id: C1
+    result: pass
+    evidence: "index.html room 1,1"
+    item: "Nguy hiểm thật đến trong 60–90 giây đầu (Kẻ Nghe ở hành lang mở màn)."
+  - id: C2
+    result: pass
+    evidence: "index.html benchHeal 99 and no over scene"
+    item: "Nhìn chung game dễ: chết là về ghế nghỉ gần nhất, không mất gì, không có game over."
+  - id: C3
+    result: pass
+    evidence: "index.html room 2,1 holds 3 enemies"
+    item: "Hai chỗ siết độ khó (một chút thôi): giữa chương người cha, một phòng có hai Kẻ Nghe và một Chó Tro *nhìn được* — không đánh thắng nổi cả ba, phải tính đường; và trong chương gã lang bạt, một Kẻ Ôm bọc giáp chặn lối hẹp, phải đỡ-phản đúng nhịp mới qua."
+  - id: C4
+    result: pass
+    evidence: "index.html KIND 4 kinds"
+    item: "Về sau quái không mạnh thêm, mà đứng chung với nhau theo kiểu khó chịu hơn."
+measures:
+  - id: step-time
+    value: 2.600
+    unit: ms
+    by: browser
+    detail: "mean 0.026 ms, slowest 2.600 ms, 862 steps"

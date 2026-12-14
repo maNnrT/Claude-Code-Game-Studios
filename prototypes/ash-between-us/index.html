@@ -1,0 +1,2281 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Việc một nhân vật mở hay chặn đường cho nhân vật kia có khiến người chơi thật sự dừng lại cân nhắc không? -->
+<!-- Date: 2026-12-14 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ash Between Us (Tro Tàn Giữa Chúng Ta)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = 'Georgia, "Times New Roman", serif';
+const TITLE = 'Ash Between Us';
+const SUBTITLE = 'Tro Tàn Giữa Chúng Ta';
+const CONTROLS = [
+  '← → hoặc A D: đi    ·    Space hoặc W: nhảy    ·    S hoặc ↓: ngồi thấp (im tiếng)',
+  'J: ra đòn    ·    K: kỹ năng (Kiên ném gạch · Hạc đỡ-phản)    ·    E: tương tác',
+  'Tab: bản đồ    ·    P: tạm dừng    ·    M: tắt tiếng',
+];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
+  const r = PIXEL ? 1 : s * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  canvas.style.imageRendering = PIXEL ? 'pixelated' : 'auto';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = !PIXEL;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center') {
+  ctx.fillStyle = c; ctx.font = `${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+// ---- Input ------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('pointerdown', () => startAudio());
+addEventListener('blur', () => down.clear());
+const anyDown = (...cs) => cs.some(c => down.has(c));
+const anyHit = (...cs) => cs.some(c => hit.has(c));
+
+// ---- Audio ------------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, slideTo = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+function noiseBurst(dur, vol = 0.18) {
+  if (!audio || muted) return;
+  const ac = audio.ac, n = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, Math.max(1, n), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const g = ac.createGain(); g.gain.value = vol;
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+  src.connect(f).connect(g).connect(audio.out); src.start();
+}
+
+// ---- Palette (the brief's Look: ash, sick yellow-green, amber, one vermilion) ---------------
+const INK = '#17120f';
+const C = {
+  ink: INK,
+  skyFar: '#232b2f', skyMid: '#2b3438', skyNear: '#1b2225',
+  stone: '#454f56', stoneLit: '#5a666e', stoneDark: '#283136',
+  floor: '#3a444b', floorLit: '#4c5962',
+  sick: '#a7b854', sickPale: '#d2dd80',
+  amber: '#efad51', amberPale: '#fbd79a',
+  red: '#d8422c',
+  paper: '#ded5c2', paperDim: '#a8a090',
+  coat: '#938872', coatDark: '#5f594b',
+  hide: '#7a6054', hideDark: '#4a3a31',
+  flesh: '#a4967f', fleshDark: '#6b6252',
+};
+
+// ---- Ink drawing helpers -----------------------------------------------------------------
+function poly(pts, fill, lw = 3.2, stroke = INK) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (lw > 0) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); }
+}
+function limb(x1, y1, x2, y2, w, fill, lw = 2.6) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L * w * 0.5, ny = dx / L * w * 0.5;
+  poly([[x1 + nx, y1 + ny], [x2 + nx * 0.7, y2 + ny * 0.7],
+        [x2 - nx * 0.7, y2 - ny * 0.7], [x1 - nx, y1 - ny]], fill, lw);
+}
+function blob(x, y, rx, ry, fill, lw = 3.2) {
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (lw > 0) { ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function rim(pts, color = C.amberPale, lw = 2) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+}
+
+// ---- World ------------------------------------------------------------------------------
+const TILE = 40, RW = 40, RH = 22;
+const ROOM_W = RW * TILE, ROOM_H = RH * TILE;
+
+const ROOMS = {
+  // ---------------------------------------------------------------- Hầm trú (start, bench)
+  '0,1': { name: 'Hầm trú', map: [
+    '########################################',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.........======.......................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.........................=======......#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.............########.................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.......................................',
+    '#.......................##..............',
+    '#.......................##..............',
+    '########################################',
+  ], dark: [[1, 14, 12, 20]], lamps: [[16, 14], [30, 13]], objects: [
+    { t: 'bench', tx: 4, ty: 20 },
+    { t: 'may', tx: 8, ty: 20 },
+    { t: 'door', tx: 36, ty: 20 },
+  ], enemies: [] },
+
+  // ------------------------------------------------------------------- Hành lang dài
+  '1,1': { name: 'Hành lang dài', map: [
+    '####.###################################',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H.........======...................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H.....................======.......#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H.......########...................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H.................########.........#',
+    '#...H..................................#',
+    '....H...................................',
+    '....H...................................',
+    '....H...................................',
+    '########################################',
+  ], dark: [[8, 14, 14, 20], [25, 15, 34, 20]], lamps: [[10, 14], [26, 13], [35, 16]], objects: [
+    { t: 'shutter', tx: 39, ty: 19 },
+  ], enemies: [
+    { kind: 'listener', tx: 20, ty: 20, a: 9, b: 33 },
+    { kind: 'dog', tx: 14, ty: 20, a: 6, b: 24, ch: 2 },
+  ] },
+
+  // -------------------------------------------------------------------- Gác lửng (the duct)
+  '1,0': { name: 'Gác lửng', map: [
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H..................................#',
+    '#...H....###############################',
+    '#...H....###############################',
+    '#...H...................................',
+    '####.###################################',
+  ], dark: [[9, 20, 39, 20]], lamps: [[22, 19]], objects: [], enemies: [] },
+
+  // --------------------------------------------------------------------- Cầu treo (bench)
+  '2,0': { name: 'Cầu treo', map: [
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '########################################',
+    '#......................................#',
+    '#......................................#',
+    '#..........=======.....................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#.......................H..............#',
+    '........................H..............#',
+    '########################.###############',
+  ], dark: [], lamps: [[14, 14], [28, 15]], objects: [
+    { t: 'bench', tx: 7, ty: 20 },
+  ], enemies: [] },
+
+  // ------------------------------------------------------------- Sảnh Trạm B (the spike room)
+  '2,1': { name: 'Sảnh Trạm B', map: [
+    '########################.###############',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#....=======............H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H..............#',
+    '#.......................H...............',
+    '#.......................H...............',
+    '#.......................H.....======...#',
+    '#.......................H..............#',
+    '#..........=====........H.=====........#',
+    '........................H..............#',
+    '........H...............H....======....#',
+    '........H...............H..............#',
+    '########.###############################',
+  ], dark: [[1, 16, 10, 20], [28, 16, 38, 20]], lamps: [[7, 14], [20, 8], [31, 13]], objects: [
+    { t: 'cache', tx: 14, ty: 20 },
+    { t: 'lever', tx: 33, ty: 20 },
+    { t: 'scarf', tx: 19, ty: 20 },
+    { t: 'shutter', tx: 0, ty: 19 },
+  ], enemies: [
+    { kind: 'listener', tx: 11, ty: 20, a: 2, b: 20 },
+    { kind: 'listener', tx: 30, ty: 20, a: 25, b: 37 },
+    { kind: 'dog', tx: 20, ty: 20, a: 9, b: 33 },
+  ] },
+
+  // -------------------------------------------------------------------- Tổ Bào Tử (cellar)
+  '2,2': { name: 'Tổ Bào Tử', map: [
+    '########.###############################',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H.......=======................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H...........########...........#',
+    '#.......H..............................#',
+    '#.......H..............................#',
+    '#.......H...............................',
+    '#.......H...............................',
+    '#.......H...............................',
+    '########################################',
+  ], dark: [[10, 16, 30, 20]], lamps: [[12, 14], [30, 13]], objects: [], enemies: [
+    { kind: 'mother', tx: 22, ty: 20 },
+    { kind: 'listener', tx: 32, ty: 20, a: 26, b: 38 },
+  ] },
+
+  // --------------------------------------------------------------- Hành lang hẹp (Kẻ Ôm)
+  '3,2': { name: 'Hành lang hẹp', map: [
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '##################################H#####',
+    '..................................H....#',
+    '..................................H....#',
+    '..................................H....#',
+    '########################################',
+  ], dark: [[1, 18, 24, 20]], lamps: [[12, 18], [28, 18]], objects: [], enemies: [
+    { kind: 'embracer', tx: 18, ty: 20, a: 6, b: 30 },
+  ] },
+
+  // ------------------------------------------------------------------ Cổng ngoài (the gate)
+  '3,1': { name: 'Cổng ngoài', map: [
+    '########################################',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '#......................................#',
+    '.......................................#',
+    '.......................................#',
+    '#######................................#',
+    '#......................................#',
+    '#.......======.........................#',
+    '#......................................#',
+    '#.............======...................#',
+    '#..................................H...#',
+    '##################################.#####',
+  ], out: true, dark: [[2, 16, 14, 20]], lamps: [[10, 13], [26, 14]], objects: [
+    { t: 'bench', tx: 29, ty: 20 },
+    { t: 'body', tx: 22, ty: 20 },
+    { t: 'gate', tx: 37, ty: 20 },
+  ], enemies: [] },
+};
+
+for (const k in ROOMS) {
+  const r = ROOMS[k];
+  r.map = r.map.map(row => (row + '.'.repeat(RW)).slice(0, RW));
+  while (r.map.length < RH) r.map.push('.'.repeat(RW));
+  r.map.length = RH;
+}
+
+function roomAt(key) { return ROOMS[key] || null; }
+function roomCol(key) { return Number(key.split(',')[0]); }
+function roomRow(key) { return Number(key.split(',')[1]); }
+
+// Tiles the world flags add or take away.
+function extraSolid(key) {
+  const s = new Set();
+  if (state.world.shutter === 'shut') {
+    if (key === '1,1') { s.add('39,18'); s.add('39,19'); s.add('39,20'); }
+    if (key === '2,1') { s.add('0,18'); s.add('0,19'); s.add('0,20'); }
+  }
+  // The gantry: collapsed, the Sảnh's east doorway is a wall. Dropped, it is a walkway.
+  if (key === '2,1') {
+    if (state.world.gantry) { s.add('36,15'); s.add('37,15'); s.add('38,15'); }
+    else { s.add('39,13'); s.add('39,14'); }
+  }
+  if (key === '3,1' && !state.world.gantry) { s.add('0,13'); s.add('0,14'); }
+  return s;
+}
+
+function tileAt(key, tx, ty) {
+  const r = roomAt(key);
+  if (!r) return '#';
+  if (tx < 0 || tx >= RW || ty < 0 || ty >= RH) return '.';
+  const extra = state && state.world ? extraSolid(key) : new Set();
+  if (extra.has(tx + ',' + ty)) return '#';
+  const ch = r.map[ty][tx];
+  return ch === ' ' ? '.' : ch;
+}
+const isSolid = ch => ch === '#';
+const isPlat = ch => ch === '=';
+const isLadder = ch => ch === 'H';
+
+function inDark(key, x, y) {
+  const r = roomAt(key); if (!r || !r.dark) return false;
+  const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  return r.dark.some(d => tx >= d[0] && tx <= d[2] && ty >= d[1] && ty <= d[3]);
+}
+
+// ---- Solid collision ------------------------------------------------------------------
+function solidHere(key, x, y, w, h) {
+  const x0 = Math.floor((x - w / 2) / TILE), x1 = Math.floor((x + w / 2 - 0.01) / TILE);
+  const y0 = Math.floor((y - h) / TILE), y1 = Math.floor((y - 0.01) / TILE);
+  for (let ty = y0; ty <= y1; ty++)
+    for (let tx = x0; tx <= x1; tx++)
+      if (isSolid(tileAt(key, tx, ty))) return true;
+  return false;
+}
+function platUnder(key, x, w, yFrom, yTo) {
+  if (yTo < yFrom) return null;
+  const x0 = Math.floor((x - w / 2) / TILE), x1 = Math.floor((x + w / 2 - 0.01) / TILE);
+  const t0 = Math.floor(yFrom / TILE), t1 = Math.floor(yTo / TILE);
+  for (let ty = t0; ty <= t1; ty++) {
+    const top = ty * TILE;
+    if (top + 0.5 < yFrom) continue;
+    for (let tx = x0; tx <= x1; tx++)
+      if (isPlat(tileAt(key, tx, ty))) return top;
+  }
+  return null;
+}
+function ladderHere(key, x, y) {
+  return isLadder(tileAt(key, Math.floor(x / TILE), Math.floor(y / TILE)));
+}
+
+// ---- Captions, noises, effects ----------------------------------------------------------
+function say(s) {
+  state.captions.push({ s, t: tune.captionTime });
+  if (state.captions.length > 3) state.captions.shift();
+}
+function makeNoise(x, y, r, from) {
+  state.noises.push({ x, y, r, room: state.roomKey, t: 0.5, from: from || 'player' });
+  state.fx.push({ t: 'ring', x, y, r, life: 0.5, max: 0.5 });
+}
+function spark(x, y, n, color) {
+  for (let i = 0; i < n; i++)
+    state.fx.push({ t: 'bit', x, y, vx: (rng() - 0.5) * 320, vy: -rng() * 260 - 40,
+                    life: 0.45 + rng() * 0.3, max: 0.75, color: color || C.paperDim });
+}
+
+// ---- The heroes -------------------------------------------------------------------------
+const HERO = {
+  kien: { name: 'Kiên', who: 'người cha',
+    walk: 'kienWalk', crouch: 'kienCrouch', jump: 'kienJump', hp: 'kienHp',
+    windup: 'kienWindup', active: 'kienActive', recover: 'kienRecover',
+    reach: 'kienReach', dmg: 'kienDmg', skill: 'brick' },
+  hac: { name: 'Hạc', who: 'kẻ lang bạt',
+    walk: 'hacWalk', crouch: 'hacCrouch', jump: 'hacJump', hp: 'hacHp',
+    windup: 'hacWindup', active: 'hacActive', recover: 'hacRecover',
+    reach: 'hacReach', dmg: 'hacDmg', skill: 'parry' },
+};
+
+function makeHero(id, x, y) {
+  const d = HERO[id];
+  return {
+    id, def: d, x, y, vx: 0, vy: 0, face: 1,
+    w: 26, hStand: 70, hCrouch: 38, h: 70,
+    crouch: false, onGround: false, onLadder: false,
+    coyote: 0, buffer: 0, phase: 0, knock: 0,
+    hp: tune[d.hp], maxHp: tune[d.hp], invuln: 0,
+    atk: 0, atkPhase: '', atkHits: null,
+    parry: 0, parryOk: 0, cool: 0, pry: 0,
+    stepT: 0, hurtFlash: 0,
+  };
+}
+
+function heroNoise(p) {
+  if (!p.onGround) return 0;
+  const moving = Math.abs(p.vx) > 18;
+  if (!moving) return 0;
+  return p.crouch ? tune.noiseCrouch : tune.noiseWalk;
+}
+
+function updateHero(p, dt) {
+  const t = p.def;
+  const left = anyDown('ArrowLeft', 'KeyA'), right = anyDown('ArrowRight', 'KeyD');
+  const wantUp = anyDown('ArrowUp', 'KeyW'), wantDown = anyDown('ArrowDown', 'KeyS');
+  p.knock = Math.max(0, p.knock - dt);
+  const busy = p.atk > 0 || p.parry > 0 || p.pry > 0 || p.knock > 0;
+
+  // crouch
+  const wantCrouch = wantDown && p.onGround && !busy;
+  if (p.crouch && !wantCrouch) {
+    if (!solidHere(state.roomKey, p.x, p.y, p.w, p.hStand)) { p.crouch = false; p.h = p.hStand; }
+  } else if (!p.crouch && wantCrouch) { p.crouch = true; p.h = p.hCrouch; }
+  if (p.crouch) p.h = p.hCrouch; else p.h = p.hStand;
+
+  // ladder
+  const onL = ladderHere(state.roomKey, p.x, p.y - p.h * 0.5);
+  if (onL && (wantUp || wantDown || p.onLadder) && !busy) {
+    p.onLadder = true;
+    p.vy = (wantUp ? -1 : wantDown ? 1 : 0) * tune.ladderSpeed;
+    p.vx = (right ? 1 : left ? -1 : 0) * tune.ladderSpeed * 0.5;
+    if (anyHit('Space', 'ArrowUp', 'KeyW') && !wantUp) { p.onLadder = false; p.vy = -tune[t.jump] * 0.75; }
+  } else p.onLadder = false;
+
+  // horizontal
+  if (!p.onLadder) {
+    const top = p.crouch ? tune[t.crouch] : tune[t.walk];
+    const dir = (right ? 1 : 0) - (left ? 1 : 0);
+    const a = p.onGround ? tune.accel : tune.airAccel;
+    if (dir && !busy) { p.vx += dir * a * dt; p.face = dir; }
+    else if (p.onGround && p.knock <= 0) {
+      const f = tune.friction * dt;
+      p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f;
+    }
+    if (p.knock <= 0) p.vx = Math.max(-top, Math.min(top, p.vx));
+    if (busy && p.onGround) p.vx *= 0.82;
+  }
+
+  // jump
+  if (p.onGround) p.coyote = tune.coyoteTime; else p.coyote = Math.max(0, p.coyote - dt);
+  if (anyHit('Space', 'KeyW', 'ArrowUp')) p.buffer = tune.jumpBuffer; else p.buffer = Math.max(0, p.buffer - dt);
+  if (p.buffer > 0 && p.coyote > 0 && !p.onLadder && !busy) {
+    p.vy = -tune[t.jump]; p.coyote = 0; p.buffer = 0; p.onGround = false;
+    tone(220, 0.07, 'triangle', 0.08);
+  }
+  if (p.vy < 0 && !anyDown('Space', 'KeyW', 'ArrowUp')) p.vy += tune.gravity * tune.jumpCutMult * dt;
+
+  // gravity
+  if (!p.onLadder) {
+    const g = tune.gravity * (p.vy > 0 ? tune.fallMult : 1);
+    p.vy = Math.min(p.vy + g * dt, 1400);
+  }
+
+  // move x
+  const py = p.y;
+  p.x += p.vx * dt;
+  if (solidHere(state.roomKey, p.x, p.y, p.w, p.h)) {
+    const stepBack = Math.sign(p.vx) || 1;
+    let guard = 0;
+    while (solidHere(state.roomKey, p.x, p.y, p.w, p.h) && guard++ < 80) p.x -= stepBack;
+    p.vx = 0;
+  }
+
+  // move y
+  const wasGround = p.onGround;
+  p.onGround = false;
+  p.y += p.vy * dt;
+  if (p.vy >= 0) {
+    if (solidHere(state.roomKey, p.x, p.y, p.w, p.h)) {
+      p.y = Math.floor((p.y - 0.01) / TILE) * TILE;
+      p.vy = 0; p.onGround = true;
+    } else if (!p.onLadder) {
+      const top = platUnder(state.roomKey, p.x, p.w, py, p.y);
+      if (top !== null && py <= top + 2 && !wantDown) { p.y = top; p.vy = 0; p.onGround = true; }
+    }
+    if (p.onGround && !wasGround && Math.abs(py - p.y) > 2) {
+      makeNoise(p.x, p.y, p.crouch ? tune.noiseCrouch : tune.noiseLand);
+      noiseBurst(0.07, 0.08); spark(p.x, p.y, 3, C.paperDim);
+    }
+  } else if (solidHere(state.roomKey, p.x, p.y, p.w, p.h)) {
+    p.y = Math.ceil((p.y - p.h) / TILE) * TILE + p.h + 0.5; p.vy = 0;
+  }
+  if (p.onLadder) p.onGround = ladderHere(state.roomKey, p.x, p.y + 2) ? false : p.onGround;
+
+  // footfall noise
+  const nr = heroNoise(p);
+  p.stepT -= dt;
+  if (nr > 0 && p.stepT <= 0) {
+    p.stepT = tune.noiseStepRate * (p.crouch ? 1.6 : 1);
+    makeNoise(p.x, p.y, nr);
+    if (!p.crouch) noiseBurst(0.04, 0.05);
+  }
+
+  // timers
+  p.invuln = Math.max(0, p.invuln - dt);
+  p.hurtFlash = Math.max(0, p.hurtFlash - dt);
+  p.cool = Math.max(0, p.cool - dt);
+  p.phase += dt * (Math.abs(p.vx) > 18 ? 7 : 2.4);
+
+  updateAttack(p, dt);
+  updateSkill(p, dt);
+}
+
+function updateAttack(p, dt) {
+  const t = p.def;
+  if (p.atk <= 0 && anyHit('KeyJ') && p.parry <= 0 && p.pry <= 0) {
+    p.atk = tune[t.windup]; p.atkPhase = 'windup'; p.atkHits = new Set();
+  }
+  if (p.atk > 0) {
+    p.atk -= dt;
+    if (p.atk <= 0) {
+      if (p.atkPhase === 'windup') {
+        p.atk = tune[t.active]; p.atkPhase = 'active';
+        makeNoise(p.x, p.y - p.h * 0.5, tune.noiseAttack);
+        tone(p.id === 'hac' ? 150 : 260, 0.1, 'sawtooth', 0.13, 90);
+      } else if (p.atkPhase === 'active') { p.atk = tune[t.recover]; p.atkPhase = 'recover'; }
+      else { p.atkPhase = ''; p.atkHits = null; }
+    }
+  }
+  if (p.atkPhase === 'active') {
+    const reach = tune[t.reach], cy = p.y - p.h * 0.55;
+    for (const e of state.enemies) {
+      if (e.room !== state.roomKey || e.dead) continue;
+      if (p.atkHits.has(e.id)) continue;
+      const dx = e.x - p.x, dy = (e.y - e.h * 0.5) - cy;
+      if (Math.sign(dx) !== p.face && Math.abs(dx) > 8) continue;
+      if (Math.abs(dx) > reach + e.w * 0.5 || Math.abs(dy) > 56) continue;
+      p.atkHits.add(e.id);
+      hitEnemy(e, tune[t.dmg], p);
+    }
+  }
+}
+
+function updateSkill(p, dt) {
+  if (p.def.skill === 'brick') {
+    if (anyHit('KeyK') && p.cool <= 0 && p.atk <= 0 && p.pry <= 0) {
+      p.cool = tune.brickCooldown;
+      state.bricks.push({ x: p.x + p.face * 16, y: p.y - p.h * 0.7,
+                          vx: p.face * tune.brickSpeed, vy: tune.brickArc, spin: 0, room: state.roomKey });
+      tone(400, 0.05, 'triangle', 0.08);
+    }
+  } else {
+    if (p.parry > 0) {
+      p.parry -= dt;
+      if (p.parry <= 0) p.parryOk = 0;
+    } else if (anyHit('KeyK') && p.cool <= 0 && p.atk <= 0) {
+      p.parry = tune.parryWindow + tune.parryRecover;
+      p.parryOk = tune.parryWindow;
+      p.cool = 0.1;
+      tone(680, 0.05, 'triangle', 0.07);
+    }
+    if (p.parryOk > 0) p.parryOk -= dt;
+  }
+}
+
+function hurtHero(p, dmg, fromX) {
+  if (p.invuln > 0 || state.dead > 0) return;
+  p.hp -= dmg; p.invuln = tune.hurtInvuln; p.hurtFlash = 0.35; p.knock = 0.3;
+  p.vx = Math.sign(p.x - fromX || 1) * tune.knockback * 1.6; p.vy = -230;
+  state.shake = tune.shakeOnHit; spark(p.x, p.y - p.h * 0.5, 7, C.red);
+  tone(110, 0.2, 'sawtooth', 0.2, 60);
+  if (p.hp <= 0) { state.dead = 1.4; say('Bạn gục xuống. Trở về ghế nghỉ gần nhất.'); }
+}
+
+// ---- Enemies ----------------------------------------------------------------------------
+const KIND = {
+  listener: { w: 34, h: 86, hp: 'listenerHp', dmg: 'listenerDmg', label: 'Kẻ Nghe' },
+  dog:      { w: 62, h: 44, hp: 'dogHp',      dmg: 'dogDmg',      label: 'Chó Tro' },
+  embracer: { w: 66, h: 76, hp: 'embracerHp', dmg: 'embracerDmg', label: 'Kẻ Ôm' },
+  mother:   { w: 58, h: 104, hp: 'motherHp',  dmg: 'sporeDmg',    label: 'Mẹ Bào Tử' },
+};
+
+function buildEnemies() {
+  state.enemies = [];
+  for (const key in ROOMS) {
+    const r = ROOMS[key];
+    r.enemies.forEach((s, i) => {
+      if (s.ch && s.ch !== state.chapter) return;
+      const id = key + '#' + i;
+      if (state.world.killed[id]) return;
+      const k = KIND[s.kind];
+      state.enemies.push({
+        id, room: key, kind: s.kind, w: k.w, h: k.h,
+        x: s.tx * TILE + TILE / 2, y: s.ty * TILE + TILE,
+        hx: s.tx * TILE + TILE / 2, hy: s.ty * TILE + TILE,
+        a: (s.a !== undefined ? s.a : s.tx - 4) * TILE, b: (s.b !== undefined ? s.b : s.tx + 4) * TILE,
+        hp: tune[k.hp], maxHp: tune[k.hp], face: 1, vx: 0, vy: 0,
+        mode: s.kind === 'embracer' && !state.world.embracerWoken ? 'asleep' : 'patrol',
+        sus: 0, timer: 0, phase: rng() * 6, target: 0, stun: 0, hurt: 0,
+        lunge: 0, tell: 0, open: 0, cycle: rng() * 3, dead: false, bumped: 0,
+      });
+    });
+  }
+}
+function resetEnemies() {
+  for (const e of state.enemies) {
+    e.x = e.hx; e.y = e.hy; e.vx = 0; e.vy = 0; e.sus = 0; e.stun = 0; e.timer = 0;
+    e.mode = e.kind === 'embracer' ? (state.world.embracerWoken ? 'patrol' : 'asleep') : 'patrol';
+    e.hp = e.maxHp;
+  }
+}
+
+function hitEnemy(e, dmg, p) {
+  if (e.kind === 'embracer' && e.mode === 'asleep') { wakeEmbracer(e); }
+  const armored = e.kind === 'embracer' && e.stun <= 0;
+  const shelled = e.kind === 'mother' && e.open <= 0;
+  if (armored || shelled) {
+    e.hurt = 0.18; spark(e.x, e.y - e.h * 0.6, 4, C.paperDim);
+    tone(900, 0.07, 'square', 0.1, 500);
+    say(armored ? 'Giáp bê tông. Phải đỡ-phản cú lao của nó trước.' : 'Vỏ còn khép. Đánh khi nó mở ra.');
+    return;
+  }
+  e.hp -= dmg; e.hurt = 0.22;
+  e.vx = Math.sign(e.x - p.x || 1) * tune.knockback;
+  p.vx = -Math.sign(e.x - p.x || 1) * tune.selfKnock;
+  spark(e.x, e.y - e.h * 0.6, 6, C.red);
+  state.shake = tune.shakeOnHit * 0.7;
+  tone(190, 0.11, 'square', 0.14, 80);
+  if (e.hp <= 0) {
+    e.dead = true; state.world.killed[e.id] = true;
+    state.world.kills = (state.world.kills || 0) + 1;
+    spark(e.x, e.y - e.h * 0.5, 14, C.red);
+    tone(90, 0.3, 'sawtooth', 0.16, 40);
+    say('Nó đổ xuống. Xác nằm lại đây.');
+  } else if (e.kind !== 'mother') {
+    e.mode = 'chase'; e.target = p.x; e.timer = tune.searchTime;
+  }
+}
+function wakeEmbracer(e) {
+  if (e.mode !== 'asleep') return;
+  e.mode = 'patrol'; state.world.embracerWoken = true;
+  say('Kẻ Ôm tỉnh dậy. Nó sẽ còn thức khi người kia đi qua đây.');
+  tone(70, 0.6, 'sawtooth', 0.22, 45);
+  state.shake = 10;
+}
+
+function seesHero(e, p) {
+  if (e.kind !== 'dog' && e.kind !== 'embracer') return false;
+  const ey = e.y - e.h * 0.6, py = p.y - p.h * 0.5;
+  const dx = p.x - e.x, dy = py - ey, d = Math.hypot(dx, dy);
+  const dark = inDark(state.roomKey, p.x, p.y - 4) || p.crouch && inDark(state.roomKey, p.x, p.y - 4);
+  const range = dark ? tune.sightRangeDark : tune.sightRange;
+  if (d > range) return false;
+  if (Math.sign(dx) !== e.face && Math.abs(dx) > 14) return false;
+  const ang = Math.abs(Math.atan2(dy, Math.abs(dx))) * 180 / Math.PI;
+  if (ang > tune.sightHalfAngle) return false;
+  return !blockedBy(e.x, ey, p.x, py);
+}
+function blockedBy(x1, y1, x2, y2) {
+  const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (TILE * 0.5));
+  for (let i = 1; i < n; i++) {
+    const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+    if (isSolid(tileAt(state.roomKey, Math.floor(x / TILE), Math.floor(y / TILE)))) return true;
+  }
+  return false;
+}
+
+function enemyPhysics(e, dt) {
+  e.vy = Math.min(e.vy + tune.gravity * dt, 1200);
+  e.x += e.vx * dt;
+  if (solidHere(e.room, e.x, e.y, e.w * 0.6, e.h)) {
+    const s = Math.sign(e.vx) || 1; let g = 0;
+    while (solidHere(e.room, e.x, e.y, e.w * 0.6, e.h) && g++ < 80) e.x -= s;
+    e.vx = 0;
+  }
+  const py = e.y;
+  e.y += e.vy * dt;
+  if (e.vy >= 0) {
+    if (solidHere(e.room, e.x, e.y, e.w * 0.6, e.h)) {
+      e.y = Math.floor((e.y - 0.01) / TILE) * TILE; e.vy = 0;
+    } else {
+      const top = platUnder(e.room, e.x, e.w * 0.6, py, e.y);
+      if (top !== null && py <= top + 2) { e.y = top; e.vy = 0; }
+    }
+  }
+}
+
+function updateEnemy(e, dt, p) {
+  if (e.dead) return;
+  e.phase += dt * 3;
+  e.hurt = Math.max(0, e.hurt - dt);
+  e.stun = Math.max(0, e.stun - dt);
+  e.bumped = Math.max(0, e.bumped - dt);
+
+  if (e.kind === 'mother') { updateMother(e, dt, p); return; }
+  if (e.stun > 0) { e.vx *= 0.8; enemyPhysics(e, dt); return; }
+
+  if (e.kind === 'listener') {
+    for (const n of state.noises) {
+      if (n.room !== e.room || n.from === 'enemy') continue;
+      if (Math.hypot(n.x - e.x, n.y - e.y) < Math.min(tune.listenerHear, n.r * 2.6)) {
+        e.mode = 'chase'; e.target = n.x; e.timer = tune.searchTime;
+        if (e.sus < 0.4) { tone(330, 0.16, 'sine', 0.1, 180); e.sus = 1; }
+      }
+    }
+    e.sus = Math.max(0, e.sus - dt * 0.8);
+    if (e.mode === 'chase') {
+      const dx = e.target - e.x;
+      if (Math.abs(dx) < 16) { e.mode = 'search'; e.timer = tune.searchTime; e.vx = 0; }
+      else { e.face = Math.sign(dx); e.vx = e.face * tune.listenerChase; }
+    } else if (e.mode === 'search') {
+      e.timer -= dt; e.vx = 0;
+      e.face = Math.sin(e.timer * 3) > 0 ? 1 : -1;
+      if (e.timer <= 0) e.mode = 'patrol';
+    } else {
+      e.vx = e.face * tune.listenerWalk;
+      if (e.x < e.a) { e.x = e.a; e.face = 1; }
+      if (e.x > e.b) { e.x = e.b; e.face = -1; }
+      if (!groundAhead(e)) e.face *= -1;
+    }
+  }
+
+  if (e.kind === 'dog') {
+    const sees = e.room === state.roomKey && seesHero(e, p) && state.dead <= 0;
+    if (sees) {
+      const d = Math.hypot(p.x - e.x, p.y - e.y);
+      const near = 1 + (1 - Math.min(1, d / tune.sightRange)) * (tune.suspicionNear - 1);
+      e.sus = Math.min(1.4, e.sus + tune.suspicionRise * near * dt);
+      e.target = p.x;
+    } else e.sus = Math.max(0, e.sus - tune.suspicionFall * dt);
+    if (e.sus >= 1) {
+      if (e.mode !== 'chase') { tone(520, 0.22, 'square', 0.16, 240); say('Chó Tro thấy bạn.'); }
+      e.mode = 'chase'; e.timer = tune.searchTime;
+    }
+    if (e.mode === 'chase') {
+      const dx = e.target - e.x;
+      e.face = Math.sign(dx) || e.face;
+      e.vx = e.face * tune.dogChase;
+      if (!sees) { e.timer -= dt; if (Math.abs(dx) < 20 || e.timer <= 0) { e.mode = 'search'; e.timer = tune.searchTime * 0.7; } }
+      if (!groundAhead(e)) { e.vx = 0; if (!sees) { e.mode = 'search'; e.timer = 1.2; } }
+    } else if (e.mode === 'search') {
+      e.timer -= dt; e.vx = 0;
+      e.face = Math.sin(e.timer * 2.4) > 0 ? 1 : -1;
+      if (e.timer <= 0) e.mode = 'patrol';
+    } else {
+      e.vx = e.face * tune.dogWalk;
+      if (e.x < e.a) { e.x = e.a; e.face = 1; }
+      if (e.x > e.b) { e.x = e.b; e.face = -1; }
+      if (!groundAhead(e)) e.face *= -1;
+    }
+  }
+
+  if (e.kind === 'embracer') {
+    if (e.mode === 'asleep') {
+      e.vx = 0;
+      for (const n of state.noises) {
+        if (n.room === e.room && n.r >= tune.noiseLand && Math.hypot(n.x - e.x, n.y - e.y) < 420) wakeEmbracer(e);
+      }
+      if (e.room === state.roomKey && !p.crouch && p.onGround && Math.abs(p.x - e.x) < 96 && state.dead <= 0)
+        wakeEmbracer(e);
+    } else {
+      const seen = e.room === state.roomKey && Math.abs(p.x - e.x) < 460 && state.dead <= 0;
+      if (e.tell > 0) {
+        e.tell -= dt; e.vx = 0;
+        if (e.tell <= 0) { e.lunge = 0.42; e.vx = e.face * tune.embracerLunge; tone(120, 0.18, 'sawtooth', 0.2, 70); }
+      } else if (e.lunge > 0) {
+        e.lunge -= dt;
+        if (e.lunge <= 0) e.vx = 0;
+      } else if (seen) {
+        const dx = p.x - e.x;
+        e.face = Math.sign(dx) || e.face;
+        if (Math.abs(dx) < 190) { e.tell = tune.embracerTell; tone(300, 0.1, 'triangle', 0.12); }
+        else e.vx = e.face * tune.embracerWalk;
+      } else {
+        e.vx = e.face * tune.embracerWalk * 0.6;
+        if (e.x < e.a) { e.x = e.a; e.face = 1; }
+        if (e.x > e.b) { e.x = e.b; e.face = -1; }
+      }
+      if (!groundAhead(e) && e.lunge <= 0) { e.vx = 0; e.face *= -1; }
+    }
+  }
+
+  enemyPhysics(e, dt);
+
+  // touching the hero
+  if (e.room === state.roomKey && state.dead <= 0 && e.mode !== 'asleep') {
+    const hitBox = Math.abs(p.x - e.x) < (p.w + e.w) * 0.5 &&
+                   Math.abs((p.y - p.h * 0.5) - (e.y - e.h * 0.5)) < (p.h + e.h) * 0.5;
+    if (hitBox) {
+      const lunging = e.kind === 'embracer' && e.lunge > 0;
+      if (p.parryOk > 0 && (lunging || e.kind !== 'embracer')) {
+        e.stun = tune.parryStun; e.vx = -e.face * 260; p.parryOk = 0;
+        tone(1050, 0.1, 'square', 0.2, 1500); spark(e.x, e.y - e.h * 0.6, 10, C.amberPale);
+        state.shake = 9;
+        say(e.kind === 'embracer' ? 'Đỡ trúng. Giáp nó hở ra — đánh ngay.' : 'Đỡ trúng.');
+      } else if (e.bumped <= 0) {
+        e.bumped = 0.4;
+        hurtHero(p, tune[KIND[e.kind].dmg], e.x);
+      }
+    }
+  }
+}
+function groundAhead(e) {
+  const x = e.x + e.face * (e.w * 0.5 + 6);
+  const tx = Math.floor(x / TILE), ty = Math.floor((e.y + 4) / TILE);
+  const below = tileAt(e.room, tx, ty);
+  const wall = isSolid(tileAt(e.room, tx, Math.floor((e.y - e.h * 0.5) / TILE)));
+  return (isSolid(below) || isPlat(below)) && !wall;
+}
+
+function updateMother(e, dt, p) {
+  e.cycle += dt;
+  const period = tune.sporePeriod;
+  if (e.cycle > period) e.cycle -= period;
+  const openFor = tune.sporeOpen;
+  const wasOpen = e.open > 0;
+  e.open = e.cycle > period - openFor ? 1 : 0;
+  if (e.open && !wasOpen) { tone(140, 0.5, 'sine', 0.13, 90); noiseBurst(0.3, 0.09); }
+  if (e.open && e.room === state.roomKey && state.dead <= 0) {
+    e.timer -= dt;
+    if (e.timer <= 0) {
+      e.timer = tune.sporeTick;
+      if (Math.hypot(p.x - e.x, (p.y - p.h * 0.4) - (e.y - e.h * 0.5)) < tune.sporeRadius)
+        hurtHero(p, tune.sporeDmg, e.x);
+    }
+  } else e.timer = 0;
+}
+
+// ---- Objects ----------------------------------------------------------------------------
+function objectsHere() { const r = roomAt(state.roomKey); return r ? r.objects : []; }
+function objWorldPos(o) { return { x: o.tx * TILE + TILE / 2, y: o.ty * TILE + TILE }; }
+function objVisible(o) {
+  if (o.t === 'may') return state.chapter === 1;
+  if (o.t === 'body') return state.chapter === 1 && !state.world.kienChoice;
+  if (o.t === 'scarf') return state.chapter === 2 && state.world.scarf === 'there' && !state.world.hacChoice;
+  if (o.t === 'cache') return state.world.cacheTaken < 2;
+  if (o.t === 'shutter') return state.world.shutter === 'shut';
+  if (o.t === 'lever') return true;
+  return true;
+}
+function objPrompt(o) {
+  switch (o.t) {
+    case 'bench': return 'E — nghỉ (hồi máu, lưu lại)';
+    case 'shutter': return state.chapter === 1 ? 'Giữ E — nạy cửa cuốn (rất to)' : 'Giữ E — đạp cửa cuốn (rất to)';
+    case 'lever': return state.world.gantry ? 'Cần gạt đã kéo' : 'E — kéo cần gạt, thả cầu gantry';
+    case 'cache': return state.world.cacheTaken === 0 ? 'E — hòm thuốc' : 'E — hòm thuốc (còn một nửa)';
+    case 'body': return 'E — người đàn ông nằm đây';
+    case 'scarf': return 'E — khăn của một đứa bé';
+    case 'gate': return state.chapter === 1 ? 'E — cổng ngoài' : 'E — cổng ngoài';
+    case 'may': return 'E — Bé Mây';
+    case 'door': return '';
+    default: return '';
+  }
+}
+
+function useObject(o, p) {
+  const w = state.world;
+  switch (o.t) {
+    case 'bench': {
+      p.hp = Math.min(p.maxHp, p.hp + tune.benchHeal);
+      state.bench = { room: state.roomKey, x: o.tx * TILE + TILE / 2, y: o.ty * TILE + TILE };
+      resetEnemies();
+      tone(330, 0.4, 'sine', 0.12); tone(495, 0.5, 'sine', 0.08);
+      say('Nghỉ một lát. Vết thương khép lại, lũ quái về đúng tuyến của chúng.');
+      break;
+    }
+    case 'shutter': break; // handled by the hold in updateUse
+    case 'lever': {
+      if (w.gantry) { say('Cầu gantry đã thả rồi.'); break; }
+      w.gantry = true; w.trust += 1;
+      makeNoise(o.tx * TILE, o.ty * TILE, 300);
+      tone(90, 0.5, 'sawtooth', 0.2, 180); state.shake = 12;
+      say('Cầu gantry rơi xuống, nối Sảnh với Cổng ngoài. Ai đi sau cũng qua được.');
+      break;
+    }
+    case 'cache': {
+      if (w.cacheTaken === 0) {
+        state.choice = {
+          title: 'Hòm thuốc',
+          lines: ['Bốn vỉ thuốc, một cuộn băng. Bé Mây ho cả đêm nay.',
+                  'Lấy hết thì chắc chắn cho con. Để lại một nửa thì ai đến sau cũng còn phần.'],
+          opts: [
+            { s: 'Lấy hết', run: () => { w.cacheTaken = 2; p.hp = Math.min(p.maxHp, p.hp + tune.medicineHeal);
+                say('Bạn vét sạch hòm. Không còn gì cho người đến sau.'); } },
+            { s: 'Để lại một nửa', run: () => { w.cacheTaken = 1; w.trust += 1;
+                p.hp = Math.min(p.maxHp, p.hp + Math.max(1, tune.medicineHeal - 1));
+                say('Bạn lấy một nửa, đóng nắp lại.'); } },
+          ],
+        };
+      } else {
+        p.hp = Math.min(p.maxHp, p.hp + tune.medicineHeal);
+        w.cacheTaken = 2;
+        say('Nửa hòm còn lại. Có người đã để phần cho bạn.');
+        tone(560, 0.3, 'sine', 0.12);
+      }
+      break;
+    }
+    case 'body': {
+      state.choice = {
+        title: 'Người đàn ông nằm bên ghế nghỉ',
+        lines: ['Hắn còn thở. Một bên chân bật máu, túi đồ vẫn buộc ở hông.',
+                'Hắn không nhìn thấy bạn. Bạn còn một đoạn đường và một đứa con ở phía sau.'],
+        opts: [
+          { s: 'Lấy túi đồ của hắn', run: () => { w.kienChoice = 'took';
+              say('Bạn gỡ túi đồ khỏi hông hắn và đi tiếp.'); tone(200, 0.2, 'square', 0.12); } },
+          { s: 'Để lại thuốc cạnh hắn', run: () => { w.kienChoice = 'gave'; w.trust += 2;
+              if (w.cacheTaken < 2) w.cacheTaken = 2;
+              say('Bạn đặt vỉ thuốc lên ngực hắn, rồi đi.'); tone(520, 0.4, 'sine', 0.12); } },
+          { s: 'Đi qua, không chạm vào', run: () => { w.kienChoice = 'passed'; w.trust += 1;
+              say('Bạn đi vòng qua hắn, không chạm gì.'); } },
+        ],
+        after: () => endChapterOne(),
+      };
+      break;
+    }
+    case 'scarf': {
+      state.choice = {
+        title: 'Khăn của một đứa bé',
+        lines: ['Một mảnh khăn len, mắc ở mép hòm thuốc. Mùi khói và sữa bột.',
+                'Dấu chân nhỏ đi về phía tây. Ai đó vừa đi qua đây, mang theo một đứa trẻ.'],
+        opts: [
+          { s: 'Cầm lấy khăn, đi theo dấu', run: () => { w.hacChoice = 'took'; w.scarf = 'taken';
+              say('Bạn nắm mảnh khăn trong tay và đi về phía tây.'); } },
+          { s: 'Để nguyên, đi tiếp', run: () => { w.hacChoice = 'left'; w.trust += 1;
+              say('Bạn để mảnh khăn ở chỗ của nó.'); } },
+          { s: 'Xoá dấu chân rồi đi', run: () => { w.hacChoice = 'erased'; w.trust += 2; w.scarf = 'hidden';
+              say('Bạn quét tro lên dấu chân. Không ai khác sẽ đọc được chúng.');
+              tone(260, 0.3, 'sine', 0.1); } },
+        ],
+      };
+      break;
+    }
+    case 'may': {
+      say('Bé Mây: "Bố đi lâu không?" — Bạn kéo chăn lên vai con bé.');
+      tone(620, 0.2, 'sine', 0.08);
+      break;
+    }
+    case 'gate': {
+      if (state.chapter === 1) { say('Cổng khoá từ bên kia. Trước hết phải qua được chỗ này đã.'); }
+      break;
+    }
+  }
+}
+
+function updateUse(p, dt) {
+  state.nearObj = null;
+  if (state.choice) return;
+  let best = null, bd = 1e9;
+  for (const o of objectsHere()) {
+    if (!objVisible(o)) continue;
+    const q = objWorldPos(o);
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d < tune.reachUse + 24 && d < bd) { bd = d; best = o; }
+  }
+  state.nearObj = best;
+  if (!best) { p.pry = 0; return; }
+
+  if (best.t === 'shutter') {
+    if (anyDown('KeyE')) {
+      p.pry += dt; p.vx = 0;
+      if (p.pry > tune.pryTime) {
+        p.pry = 0;
+        state.world.shutter = state.chapter === 1 ? 'pried' : 'kicked';
+        makeNoise(best.tx * TILE, best.ty * TILE, state.chapter === 1 ? tune.noisePry : tune.noiseKick);
+        noiseBurst(0.5, 0.26); tone(70, 0.7, 'sawtooth', 0.22, 200);
+        state.shake = 14;
+        say(state.chapter === 1
+          ? 'Cửa cuốn khu B — đã mở. Nó mở cho bạn, và cho cả người đến sau.'
+          : 'Bạn đạp bung cửa cuốn. Cả khu nghe thấy.');
+      }
+    } else p.pry = 0;
+    return;
+  }
+  p.pry = 0;
+  if (anyHit('KeyE')) useObject(best, p);
+}
+
+// ---- Bricks (Kiên's lure) -----------------------------------------------------------------
+function updateBricks(dt) {
+  for (let i = state.bricks.length - 1; i >= 0; i--) {
+    const b = state.bricks[i];
+    b.vy += tune.gravity * dt; b.spin += dt * 10;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    const tx = Math.floor(b.x / TILE), ty = Math.floor(b.y / TILE);
+    const ch = tileAt(b.room, tx, ty);
+    if (isSolid(ch) || isPlat(ch) && b.vy > 0 || b.y > ROOM_H + 200 || b.x < 0 || b.x > ROOM_W) {
+      makeNoise(b.x, b.y, tune.brickNoise, 'brick');
+      noiseBurst(0.12, 0.16); tone(240, 0.12, 'square', 0.12, 120);
+      spark(b.x, b.y, 5, C.paperDim);
+      state.bricks.splice(i, 1);
+    }
+  }
+}
+
+// ---- Room change --------------------------------------------------------------------------
+function tryRoomChange(p) {
+  let col = roomCol(state.roomKey), row = roomRow(state.roomKey), moved = false;
+  if (p.x < 2) { if (roomAt((col - 1) + ',' + row)) { col--; p.x = ROOM_W - 6; moved = true; } else p.x = 2; }
+  else if (p.x > ROOM_W - 2) { if (roomAt((col + 1) + ',' + row)) { col++; p.x = 6; moved = true; } else p.x = ROOM_W - 2; }
+  else if (p.y - p.h < -2) { if (roomAt(col + ',' + (row - 1))) { row--; p.y = ROOM_H - 20; moved = true; } }
+  else if (p.y > ROOM_H + 2) {
+    if (roomAt(col + ',' + (row + 1))) { row++; p.y = p.h + 6; moved = true; }
+    else { p.y = ROOM_H; p.vy = 0; }
+  }
+  if (moved) {
+    state.roomKey = col + ',' + row;
+    state.visited[state.roomKey] = true;
+    state.noises.length = 0; state.bricks.length = 0;
+    // a crawl on the far side of a doorway: duck rather than stick in the wall
+    if (solidHere(state.roomKey, p.x, p.y, p.w, p.hStand)) { p.crouch = true; p.h = p.hCrouch; }
+    say(roomAt(state.roomKey).name);
+    checkBeats();
+  }
+}
+
+// ---- Chapters and endings --------------------------------------------------------------------
+function placeHero(id, roomKey, tx, ty) {
+  state.roomKey = roomKey;
+  state.visited[roomKey] = true;
+  state.hero = makeHero(id, tx * TILE + TILE / 2, ty * TILE + TILE);
+  state.bench = { room: roomKey, x: state.hero.x, y: state.hero.y };
+}
+
+function startChapterOne() {
+  state.chapter = 1;
+  state.world.kills = 0;
+  placeHero('kien', '0,1', 12, 20);
+  buildEnemies();
+  say('Chương một — Kiên, người cha. Bé Mây ho trong chăn. Gió kéo tro về phía cửa.');
+}
+function endChapterOne() {
+  state.beat = 'ch1end';
+  state.fade = 1.6;
+}
+function startChapterTwo() {
+  state.chapter = 2;
+  placeHero('hac', '3,1', 26, 20);
+  buildEnemies();
+  const w = state.world;
+  if (w.kienChoice === 'gave') { say('Có vỉ thuốc đặt trên ngực bạn. Ai đó đã dừng lại.'); state.hero.hp = state.hero.maxHp; }
+  else if (w.kienChoice === 'took') { say('Túi đồ của bạn biến mất. Ai đó đã dừng lại, và lấy nó.'); state.hero.hp = Math.max(1, state.hero.maxHp - 2); }
+  else { say('Bạn tỉnh dậy bên ghế nghỉ. Có người đi qua, không chạm vào bạn.'); state.hero.hp = Math.max(1, state.hero.maxHp - 1); }
+  say('Chương hai — Hạc, kẻ lang bạt. Đi về phía tây, theo dấu chân.');
+}
+
+function endingFor() {
+  const w = state.world, t = w.trust;
+  if (t >= tune.trustGood) return {
+    key: 'tro-lang', title: 'Tro lắng',
+    lines: ['Cánh cổng mở ra bằng bốn bàn tay. Hạc giữ chốt, Kiên bế con bé qua.',
+            'Không ai nói gì. Ngoài kia tro vẫn rơi, nhưng rơi xuống ba cái bóng, không phải hai.',
+            'Những gì bạn để lại cho người đến sau đã quay về đúng lúc cần.'] };
+  if (t >= tune.trustMid) return {
+    key: 'mot-nguoi-di', title: 'Một người đi',
+    lines: ['Cổng chỉ mở được một lần, và chỉ đủ cho một lượt.',
+            'Người ở lại chèn vai vào cánh cổng cho đến khi tiếng chân bên kia tắt hẳn.',
+            'Không ai sai. Chỉ là không đủ phần cho cả hai.'] };
+  return {
+    key: 'khong-ai-ca', title: 'Không ai cả',
+    lines: ['Hai người đánh nhau trước cổng. Tiếng sắt dội vào bê tông, dội mãi.',
+            'Thứ đến trước khi cổng kịp mở không phải là một con, mà là tất cả.',
+            'Cả hai đều chỉ muốn sống. Điều đó không cứu được ai.'] };
+}
+
+function finalChoice() {
+  const w = state.world;
+  const opts = [];
+  if (w.trust >= tune.trustMid) opts.push({ s: 'Cùng mở cổng', run: () => { w.trust += 1; } });
+  opts.push({ s: 'Lùi lại, để hắn đi trước', run: () => { w.trust += 1; } });
+  opts.push({ s: 'Rút sắt ra', run: () => { w.trust = -9; } });
+  state.choice = {
+    title: 'Trước cổng ngoài',
+    lines: w.kienChoice === 'gave'
+      ? ['Người đàn ông ôm một đứa bé đứng chắn trước cổng. Bạn nhận ra vỉ thuốc trong túi mình là của ông ta.']
+      : w.kienChoice === 'took'
+      ? ['Người đàn ông ôm một đứa bé đứng chắn trước cổng. Túi đồ của bạn đang buộc ở hông ông ta.']
+      : ['Người đàn ông ôm một đứa bé đứng chắn trước cổng. Ông ta nhìn bạn như nhìn thời tiết.'],
+    opts,
+    after: () => { state.ending = endingFor(); state.gained = state.ending.title; state.fade = 1.6; state.beat = 'end'; },
+  };
+}
+
+function checkBeats() {
+  if (state.chapter === 2 && state.roomKey === '0,1' && !state.beat) {
+    state.beat = 'final';
+    finalChoice();
+  }
+}
+
+// ---- Camera ------------------------------------------------------------------------------
+const cam = { x: 0, y: 0 };
+// The room is barely taller than the window, so the camera is allowed below the floor and the
+// gap under it is filled with bedrock: without that the hero sits on the screen's bottom edge.
+const CAM_UNDER = 120;
+function camY(p) { return clamp(p.y - p.h * 0.5 - H / 2 + 92, 0, Math.max(0, ROOM_H - H + CAM_UNDER)); }
+function updateCamera(p, dt) {
+  const tx = clamp(p.x + p.face * tune.cameraLead - W / 2, 0, Math.max(0, ROOM_W - W));
+  const k = Math.min(1, tune.cameraLerp * dt);
+  cam.x += (tx - cam.x) * k; cam.y += (camY(p) - cam.y) * k;
+}
+function snapCamera(p) {
+  cam.x = clamp(p.x - W / 2, 0, Math.max(0, ROOM_W - W));
+  cam.y = camY(p);
+}
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+// ---- Ash ---------------------------------------------------------------------------------
+const ash = [];
+function seedAsh() {
+  ash.length = 0;
+  const n = CHEAP ? Math.min(40, tune.ashCount) : tune.ashCount;
+  for (let i = 0; i < n; i++)
+    ash.push({ x: rng() * (W + 200) - 100, y: rng() * H, r: 0.8 + rng() * 2.2,
+               vx: -14 - rng() * 26, vy: 7 + rng() * 22, a: 0.18 + rng() * 0.4 });
+}
+function updateAsh(dt, thick) {
+  for (const m of ash) {
+    m.x += m.vx * dt * thick; m.y += m.vy * dt;
+    if (m.y > H + 10) { m.y = -10; m.x = rng() * (W + 200) - 100; }
+    if (m.x < -110) { m.x = W + 60; m.y = rng() * H; }
+  }
+}
+
+// ---- Figure drawing ------------------------------------------------------------------------
+function drawKien(x, y, face, phase, opt) {
+  opt = opt || {};
+  const sw = Math.sin(phase) * (opt.moving ? 1 : 0.22);
+  const crouch = opt.crouch ? 0.54 : 1;
+  const hH = 70 * crouch;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  // shadow mass
+  ctx.globalAlpha = 0.35; blob(0, -2, 20, 5, INK, 0); ctx.globalAlpha = 1;
+  // legs
+  limb(-3, -hH * 0.46, -4 + sw * 11, -1, 11, C.coatDark);
+  limb(3, -hH * 0.46, 4 - sw * 11, -1, 11, C.coatDark);
+  // long coat: narrow, one shoulder lower
+  poly([[-12, -hH * 0.40], [-10, -hH * 0.88], [-4, -hH * 0.97], [7, -hH * 0.95],
+        [12, -hH * 0.80], [14, -hH * 0.34], [7, -hH * 0.26], [-8, -hH * 0.30]], C.coat);
+  // satchel
+  poly([[-16, -hH * 0.52], [-7, -hH * 0.58], [-5, -hH * 0.34], [-15, -hH * 0.30]], C.hideDark);
+  // arms: one holds the pipe low, the other shields forward
+  const sw2 = Math.sin(phase + 1.4) * (opt.moving ? 0.8 : 0.2);
+  limb(6, -hH * 0.82, 16, -hH * 0.52 + sw2 * 6, 8, C.coat);
+  if (opt.atk === 'active') {
+    limb(6, -hH * 0.82, 30, -hH * 0.62, 9, C.coat);
+    poly([[28, -hH * 0.66], [52, -hH * 0.70], [53, -hH * 0.60], [29, -hH * 0.56]], C.stoneLit, 2.6);
+  } else if (opt.atk === 'windup') {
+    limb(6, -hH * 0.82, -2, -hH * 0.95, 9, C.coat);
+    poly([[-4, -hH * 0.98], [-10, -hH * 1.20], [-2, -hH * 1.22], [2, -hH * 1.00]], C.stoneLit, 2.6);
+  } else {
+    poly([[14, -hH * 0.56], [18, -hH * 0.20], [12, -hH * 0.18], [9, -hH * 0.54]], C.stoneLit, 2.4);
+  }
+  limb(-5, -hH * 0.84, -14, -hH * 0.50 - sw2 * 5, 8, C.coat);
+  // head, bowed, cloth over the mouth
+  const hy = -hH * 0.97 - 9;
+  poly([[-8, hy + 9], [-9, hy - 4], [-2, hy - 10], [6, hy - 8], [8, hy + 2], [3, hy + 10]], C.flesh);
+  poly([[-7, hy + 3], [8, hy + 1], [7, hy + 9], [-5, hy + 10]], C.paperDim, 2.4); // mask
+  poly([[-10, hy - 3], [-2, hy - 11], [7, hy - 9], [9, hy - 2], [-1, hy - 5]], C.hideDark, 2.4); // hair
+  rim([[7, hy - 8], [9, hy + 1], [13, -hH * 0.75], [14, -hH * 0.38]], C.amberPale, 2);
+  ctx.restore();
+}
+
+function drawHac(x, y, face, phase, opt) {
+  opt = opt || {};
+  const sw = Math.sin(phase) * (opt.moving ? 1 : 0.18);
+  const crouch = opt.crouch ? 0.56 : 1;
+  const hH = 74 * crouch;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.globalAlpha = 0.35; blob(0, -2, 24, 5.5, INK, 0); ctx.globalAlpha = 1;
+  limb(-5, -hH * 0.44, -7 + sw * 12, -1, 13, C.hideDark);
+  limb(5, -hH * 0.44, 7 - sw * 12, -1, 13, C.hideDark);
+  // wide, upright torso with heavy shoulders
+  poly([[-17, -hH * 0.42], [-19, -hH * 0.84], [-11, -hH * 0.97], [11, -hH * 0.97],
+        [19, -hH * 0.82], [17, -hH * 0.42], [8, -hH * 0.32], [-8, -hH * 0.32]], C.hide);
+  // hood hanging back
+  poly([[-19, -hH * 0.86], [-26, -hH * 0.66], [-16, -hH * 0.58], [-12, -hH * 0.84]], C.hideDark);
+  // wrapped arm
+  const a = Math.sin(phase + 2.0) * (opt.moving ? 0.7 : 0.15);
+  limb(-11, -hH * 0.84, -20, -hH * 0.46 - a * 5, 10, C.paperDim);
+  // the rebar blade
+  if (opt.atk === 'active') {
+    limb(12, -hH * 0.84, 34, -hH * 0.70, 11, C.hide);
+    poly([[32, -hH * 0.80], [78, -hH * 0.92], [80, -hH * 0.74], [33, -hH * 0.62]], C.stoneLit, 3);
+    rim([[78, -hH * 0.92], [80, -hH * 0.74]], C.amberPale, 2.6);
+  } else if (opt.atk === 'windup') {
+    limb(12, -hH * 0.84, 4, -hH * 1.14, 11, C.hide);
+    poly([[2, -hH * 1.16], [-14, -hH * 1.52], [-4, -hH * 1.58], [10, -hH * 1.18]], C.stoneLit, 3);
+  } else if (opt.parry) {
+    limb(12, -hH * 0.84, 26, -hH * 0.96, 11, C.hide);
+    poly([[24, -hH * 1.00], [40, -hH * 0.52], [32, -hH * 0.44], [20, -hH * 0.92]], C.stoneLit, 3);
+    rim([[24, -hH * 1.00], [40, -hH * 0.52]], C.amberPale, 3);
+  } else {
+    limb(12, -hH * 0.84, 20, -hH * 0.44, 10, C.hide);
+    poly([[18, -hH * 0.48], [26, -hH * 0.02], [19, 0], [13, -hH * 0.46]], C.stone, 2.6);
+  }
+  // head: square jaw, cropped
+  const hy = -hH * 0.97 - 11;
+  poly([[-9, hy + 11], [-11, hy - 3], [-3, hy - 12], [7, hy - 10], [10, hy + 3], [4, hy + 12]], C.flesh);
+  poly([[-11, hy - 2], [-3, hy - 13], [8, hy - 11], [10, hy - 1], [0, hy - 6]], C.hideDark, 2.4);
+  poly([[-8, hy + 4], [-2, hy + 3], [-2, hy + 7], [-8, hy + 8]], C.fleshDark, 1.6);
+  rim([[9, hy - 9], [10, hy + 3], [19, -hH * 0.76], [17, -hH * 0.44]], C.amberPale, 2.2);
+  ctx.restore();
+}
+
+function drawMay(x, y, face, phase) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.globalAlpha = 0.3; blob(0, -2, 17, 4.5, INK, 0); ctx.globalAlpha = 1;
+  const br = 1 + Math.sin(phase * 0.8) * 0.03;
+  // a small bundle: blanket cone, head on top
+  poly([[-16, -2], [-12, -24 * br], [-4, -31 * br], [8, -29 * br], [14, -16], [15, -2]], C.paperDim);
+  poly([[-10, -16], [-4, -29 * br], [6, -28 * br], [9, -14]], C.sick, 2.2);
+  const hy = -34 * br;
+  poly([[-7, hy + 6], [-8, hy - 3], [-2, hy - 9], [5, hy - 7], [7, hy + 1], [2, hy + 7]], C.flesh);
+  poly([[-9, hy - 2], [-2, hy - 10], [6, hy - 7], [7, hy - 1], [-1, hy - 4]], C.hideDark, 2.2);
+  rim([[6, hy - 7], [7, hy + 1]], C.amberPale, 1.8);
+  ctx.restore();
+}
+
+// Kẻ Nghe: lanky, eyeless, wide flat skull with ear funnels, head tilted up.
+function drawListener(e, x, y, face) {
+  const sw = Math.sin(e.phase) * (Math.abs(e.vx) > 8 ? 1 : 0.25);
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.globalAlpha = 0.35; blob(0, -2, 20, 5, INK, 0); ctx.globalAlpha = 1;
+  limb(-4, -40, -6 + sw * 14, -1, 9, C.fleshDark);
+  limb(4, -40, 6 - sw * 14, -1, 9, C.fleshDark);
+  // narrow ribbed torso
+  poly([[-10, -38], [-8, -66], [-3, -72], [6, -71], [10, -62], [11, -36], [4, -30], [-6, -31]], C.flesh);
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.moveTo(-8, -44 - i * 8); ctx.lineTo(9, -47 - i * 8);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  // long thin arms, hanging past the knees
+  const a = Math.sin(e.phase + 1.1) * 0.8;
+  limb(-8, -64, -16, -24 + a * 7, 6, C.flesh);
+  limb(8, -63, 17, -22 - a * 7, 6, C.flesh);
+  limb(-16, -24 + a * 7, -19, -9 + a * 5, 4, C.flesh);
+  limb(17, -22 - a * 7, 21, -7 - a * 5, 4, C.flesh);
+  // wide flat skull tilted up, two funnels, no eyes
+  ctx.save(); ctx.translate(1, -78); ctx.rotate(-0.22);
+  poly([[-13, 6], [-15, -3], [-6, -10], [9, -9], [14, -1], [9, 7], [-4, 9]], C.flesh);
+  poly([[-15, -2], [-30, -16], [-26, -1], [-14, 4]], C.fleshDark, 2.6);   // ear funnel back
+  poly([[13, -3], [28, -17], [25, -1], [12, 3]], C.fleshDark, 2.6);      // ear funnel front
+  poly([[-2, 7], [8, 6], [6, 11], [-1, 11]], INK, 1.4);                  // slack mouth
+  ctx.restore();
+  ctx.restore();
+}
+
+// Chó Tro: low quadruped, long snout, ribs, thin whip tail.
+function drawDog(e, x, y, face) {
+  const sw = Math.sin(e.phase * 1.5) * (Math.abs(e.vx) > 8 ? 1 : 0.2);
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.globalAlpha = 0.35; blob(0, -2, 28, 5, INK, 0); ctx.globalAlpha = 1;
+  limb(-14, -24, -18 + sw * 10, -1, 7, C.hideDark);
+  limb(-8, -24, -4 - sw * 10, -1, 7, C.hideDark);
+  limb(12, -25, 8 + sw * 10, -1, 7, C.hideDark);
+  limb(18, -25, 22 - sw * 10, -1, 7, C.hideDark);
+  poly([[-20, -22], [-16, -36], [2, -41], [18, -38], [24, -28], [20, -20], [-14, -18]], C.hide);
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.moveTo(-10 + i * 7, -34); ctx.lineTo(-12 + i * 7, -21);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // long snout head
+  poly([[20, -40], [30, -42], [44, -34], [45, -27], [31, -24], [21, -27]], C.hide);
+  poly([[38, -34], [45, -32], [45, -27], [38, -28]], C.fleshDark, 2);
+  poly([[22, -42], [27, -50], [30, -41]], C.hideDark, 2.2);
+  blob(34, -34, 2.4, 2.4, C.sickPale, 1.4);
+  // whip tail
+  ctx.beginPath(); ctx.moveTo(-20, -30);
+  ctx.quadraticCurveTo(-36, -36 + sw * 8, -44, -18 + sw * 10);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.restore();
+}
+
+// Kẻ Ôm: bulky, hunched, fused concrete plates on its back, huge crossed arms.
+function drawEmbracer(e, x, y, face) {
+  const asleep = e.mode === 'asleep';
+  const br = Math.sin(e.phase * 0.5) * 2;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  if (asleep) ctx.rotate(0.22);
+  ctx.globalAlpha = 0.4; blob(0, -2, 32, 6, INK, 0); ctx.globalAlpha = 1;
+  const t = asleep ? 0.62 : 1;
+  limb(-11, -34 * t, -15, -1, 16, C.hideDark);
+  limb(11, -34 * t, 15, -1, 16, C.hideDark);
+  // round heavy body
+  poly([[-25, -28 * t], [-27, -58 * t + br], [-14, -72 * t], [12, -72 * t],
+        [26, -56 * t], [25, -26 * t], [10, -20], [-12, -20]], C.hide);
+  // concrete plates
+  poly([[-27, -56 * t], [-22, -74 * t], [-6, -80 * t], [-4, -62 * t], [-18, -50 * t]], C.stone, 3);
+  poly([[-6, -80 * t], [8, -78 * t], [14, -62 * t], [-3, -60 * t]], C.stoneLit, 3);
+  // huge arms crossed in front
+  limb(-18, -58 * t, 16, -40 * t, 18, C.hide);
+  limb(18, -56 * t, -14, -36 * t, 18, C.hide);
+  poly([[12, -46 * t], [26, -42 * t], [24, -28 * t], [10, -32 * t]], C.fleshDark, 2.8);
+  // small sunken head between the shoulders
+  const hy = -74 * t;
+  poly([[-7, hy + 8], [-9, hy], [-2, hy - 6], [6, hy - 4], [8, hy + 4], [2, hy + 9]], C.flesh);
+  if (asleep) { poly([[-5, hy + 2], [3, hy + 1], [3, hy + 3], [-5, hy + 4]], INK, 1.2); }
+  else { blob(-2, hy + 2, 2.2, 2.2, C.red, 1.2); blob(5, hy + 1, 2.2, 2.2, C.red, 1.2); }
+  if (e.tell > 0) rim([[-27, -56 * t], [-14, -72 * t], [12, -72 * t], [26, -56 * t]], C.red, 3.4);
+  ctx.restore();
+}
+
+// Mẹ Bào Tử: rooted, bulbous sac on a stalk, drooping fronds, no legs.
+function drawMother(e, x, y, face) {
+  const open = e.open > 0;
+  const br = Math.sin(e.phase * 0.6) * 3;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.globalAlpha = 0.4; blob(0, -2, 30, 6, INK, 0); ctx.globalAlpha = 1;
+  // roots
+  for (let i = -2; i <= 2; i++)
+    limb(i * 7, -16, i * 15, -1, 7, C.hideDark, 2.2);
+  // stalk
+  poly([[-11, -14], [-8, -58], [8, -58], [12, -14]], C.hideDark);
+  // fronds
+  for (let i = 0; i < 4; i++) {
+    const s = i % 2 ? 1 : -1, k = 1 + i * 0.3;
+    ctx.beginPath(); ctx.moveTo(s * 6, -50 - i * 6);
+    ctx.quadraticCurveTo(s * 30, -54 - i * 8 + br, s * 24, -20 - i * 4 + br * k);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s * 6, -50 - i * 6);
+    ctx.quadraticCurveTo(s * 28, -54 - i * 8 + br, s * 22, -22 - i * 4 + br * k);
+    ctx.strokeStyle = C.sick; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  // the sac: a swollen teardrop, wider and split when it opens
+  const ry = open ? 32 : 26, rx = open ? 29 : 23, cy = -62 - ry * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(0, cy - ry);
+  ctx.bezierCurveTo(rx * 0.95, cy - ry * 0.85, rx, cy + ry * 0.45, 0, cy + ry * 0.75);
+  ctx.bezierCurveTo(-rx, cy + ry * 0.45, -rx * 0.95, cy - ry * 0.85, 0, cy - ry);
+  ctx.closePath();
+  ctx.fillStyle = open ? C.sickPale : C.sick; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.stroke();
+  if (open) {
+    poly([[-12, cy + ry * 0.2], [0, cy - ry * 0.7], [12, cy + ry * 0.2], [0, cy + ry * 0.6]], C.red, 2.6);
+    blob(0, cy - ry * 0.08, 5, 6, INK, 0);
+    rim([[-rx * 0.8, cy - ry * 0.3], [0, cy - ry * 0.95], [rx * 0.8, cy - ry * 0.3]], C.amberPale, 2);
+  } else {
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 9, cy + ry * 0.6);
+      ctx.quadraticCurveTo(i * 11, cy, i * 5, cy - ry * 0.82);
+      ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  const x = e.x - cam.x, y = e.y - cam.y;
+  if (x < -140 || x > W + 140) return;
+  ctx.save();
+  if (e.hurt > 0) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(e.hurt * 70); }
+  ctx.translate(x, y); ctx.scale(1.14, 1.14);
+  if (e.kind === 'listener') drawListener(e, 0, 0, e.face);
+  if (e.kind === 'dog') drawDog(e, 0, 0, e.face);
+  if (e.kind === 'embracer') drawEmbracer(e, 0, 0, e.face);
+  if (e.kind === 'mother') drawMother(e, 0, 0, e.face);
+  ctx.restore();
+  // the suspicion mark
+  if (e.sus > 0.04 && e.kind !== 'mother') {
+    const top = y - e.h - 22, f = Math.min(1, e.sus);
+    poly([[x - 7, top + 14], [x, top - 10], [x + 7, top + 14]], null, 2.4, INK);
+    ctx.save(); ctx.beginPath();
+    ctx.rect(x - 9, top + 14 - 24 * f, 18, 24 * f); ctx.clip();
+    poly([[x - 7, top + 14], [x, top - 10], [x + 7, top + 14]], f >= 1 ? C.red : C.amber, 0);
+    ctx.restore();
+    poly([[x - 7, top + 14], [x, top - 10], [x + 7, top + 14]], null, 2.4, INK);
+  }
+  if (e.stun > 0) {
+    for (let i = 0; i < 3; i++) {
+      const a = e.phase * 3 + i * 2.1;
+      blob(x + Math.cos(a) * 18, y - e.h - 14 + Math.sin(a) * 6, 3, 3, C.amberPale, 1.4);
+    }
+  }
+}
+
+// ---- World drawing ---------------------------------------------------------------------------
+// a cheap stable hash, so the same tile always grows the same prop
+function hash(a, b) {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177 | 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Inside Trạm B the backdrop is a concrete wall, not sky: a corridor must read as a corridor.
+function drawInterior() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1e262a'); g.addColorStop(0.62, '#2a343a'); g.addColorStop(1, '#1a2024');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const px = -cam.x * 0.3, py = -cam.y * 0.3;
+  // panel seams
+  ctx.strokeStyle = 'rgba(14,18,20,0.5)'; ctx.lineWidth = 3;
+  for (let i = -1; i < 10; i++) {
+    const x = ((i * 180 + px) % (W + 360) + W + 360) % (W + 360) - 180;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(90,102,110,0.16)'; ctx.lineWidth = 2;
+  for (let i = -1; i < 7; i++) {
+    const y = ((i * 190 + py) % (H + 380) + H + 380) % (H + 380) - 190;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // recessed vents, a dead sign, a run of conduit
+  for (let i = -1; i < 8; i++) {
+    const x = ((i * 310 + px) % (W + 620) + W + 620) % (W + 620) - 310;
+    const r = hash(i, 7), y = 90 + r * (H - 320);
+    if (r < 0.4) {
+      poly([[x, y], [x + 74, y], [x + 74, y + 52], [x, y + 52]], '#141a1d', 3);
+      ctx.strokeStyle = 'rgba(90,102,110,0.4)'; ctx.lineWidth = 3;
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath(); ctx.moveTo(x + 6, y + 10 + k * 11); ctx.lineTo(x + 68, y + 10 + k * 11); ctx.stroke();
+      }
+    } else if (r < 0.7) {
+      poly([[x, y], [x + 96, y - 6], [x + 96, y + 34], [x, y + 40]], '#232b30', 3);
+      ctx.fillStyle = 'rgba(216,66,44,0.5)'; ctx.fillRect(x + 10, y + 12, 52, 10);
+    } else {
+      ctx.strokeStyle = 'rgba(14,18,20,0.55)'; ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(x - 40, y); ctx.lineTo(x + 180, y + 18); ctx.stroke();
+      ctx.strokeStyle = 'rgba(69,79,86,0.5)'; ctx.lineWidth = 6; ctx.stroke();
+    }
+  }
+  const hazeG = ctx.createLinearGradient(0, 0, 0, H);
+  hazeG.addColorStop(0, 'rgba(32,40,45,0.5)'); hazeG.addColorStop(1, 'rgba(26,33,36,0.2)');
+  ctx.fillStyle = hazeG; ctx.fillRect(0, 0, W, H);
+}
+
+function drawBackdrop() {
+  if (!roomAt(state.roomKey).out) { drawInterior(); return; }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1b2226'); g.addColorStop(0.5, '#242d31'); g.addColorStop(1, '#161c1f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // a sick band of light on the horizon: the thing that burned
+  const hz = ctx.createLinearGradient(0, H * 0.34, 0, H * 0.72);
+  hz.addColorStop(0, 'rgba(156,171,77,0)');
+  hz.addColorStop(0.55, 'rgba(156,171,77,0.13)');
+  hz.addColorStop(1, 'rgba(156,171,77,0)');
+  ctx.fillStyle = hz; ctx.fillRect(0, H * 0.34, W, H * 0.38);
+  // three layers of ruin, filled masses, far to near
+  const layer = (speed, count, span, base, lift, fill, alpha) => {
+    const px = -cam.x * speed - cam.y * speed * 0.3;
+    ctx.globalAlpha = alpha;
+    for (let i = 0; i < count; i++) {
+      const bx = (((i * span + px) % (W + span * 2)) + W + span * 2) % (W + span * 2) - span;
+      const r = hash(i, Math.round(speed * 100));
+      const bh = base + r * lift;
+      const wd = span * (0.5 + r * 0.4);
+      poly([[bx, H], [bx + wd * 0.06, H - bh], [bx + wd * 0.34, H - bh - lift * 0.22],
+            [bx + wd * 0.62, H - bh + lift * 0.1], [bx + wd, H - bh * 0.78], [bx + wd, H]], fill, 0);
+      // a broken spine of rebar on top
+      ctx.strokeStyle = fill; ctx.lineWidth = 2;
+      for (let k = 0; k < 3; k++) {
+        const sx = bx + wd * (0.2 + k * 0.28);
+        ctx.beginPath(); ctx.moveTo(sx, H - bh); ctx.lineTo(sx + (r - 0.5) * 14, H - bh - 16 - r * 18);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  layer(0.14, 7, 260, 150, 150, '#2b343a', 0.8);
+  layer(0.26, 6, 330, 230, 190, '#222a2f', 0.85);
+  layer(0.42, 5, 420, 330, 230, '#191f23', 0.92);
+  // distance haze: the backdrop stays in a narrow band so the figures carry the contrast
+  const hazeG = ctx.createLinearGradient(0, 0, 0, H);
+  hazeG.addColorStop(0, 'rgba(36,45,49,0.42)');
+  hazeG.addColorStop(0.7, 'rgba(30,38,42,0.26)');
+  hazeG.addColorStop(1, 'rgba(26,33,36,0.10)');
+  ctx.fillStyle = hazeG; ctx.fillRect(0, 0, W, H);
+}
+
+function drawVignette() {
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95);
+  g.addColorStop(0, 'rgba(10,13,15,0)');
+  g.addColorStop(1, 'rgba(10,13,15,0.46)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawTiles() {
+  const r = roomAt(state.roomKey);
+  const x0 = Math.max(0, Math.floor(cam.x / TILE) - 1), x1 = Math.min(RW - 1, Math.ceil((cam.x + W) / TILE));
+  const y0 = Math.max(0, Math.floor(cam.y / TILE) - 1), y1 = Math.min(RH - 1, Math.ceil((cam.y + H) / TILE));
+  const extra = extraSolid(state.roomKey);
+  // bedrock under the room, so the camera may sit low without showing a void
+  const under = ROOM_H - cam.y;
+  if (under < H) {
+    ctx.fillStyle = C.floor; ctx.fillRect(0, under, W, H - under);
+    ctx.fillStyle = 'rgba(14,18,20,0.45)'; ctx.fillRect(0, under, W, H - under);
+  }
+  for (let ty = y0; ty <= y1; ty++) {
+    for (let tx = x0; tx <= x1; tx++) {
+      const ch = tileAt(state.roomKey, tx, ty);
+      const x = tx * TILE - cam.x, y = ty * TILE - cam.y;
+      if (ch === '#') {
+        const openAbove = tileAt(state.roomKey, tx, ty - 1) !== '#';
+        const openBelow = tileAt(state.roomKey, tx, ty + 1) !== '#';
+        const openL = tileAt(state.roomKey, tx - 1, ty) !== '#';
+        const openR = tileAt(state.roomKey, tx + 1, ty) !== '#';
+        // only the walked surface is lit and shaded; the mass below is one flat body of
+        // concrete, never a band per tile (that reads as stripes, not as rock)
+        if (openAbove) {
+          ctx.fillStyle = C.floorLit; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
+          ctx.fillStyle = 'rgba(14,18,20,0.32)';
+          ctx.fillRect(x, y + TILE * 0.55, TILE + 0.6, TILE * 0.45 + 0.6);
+        } else {
+          ctx.fillStyle = '#2b343a'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
+        }
+        const r = hash(tx, ty);
+        if (openAbove) {
+          ctx.fillStyle = C.stoneLit; ctx.fillRect(x, y, TILE + 0.6, 6);
+          ctx.strokeStyle = INK; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(x, y + 1.8); ctx.lineTo(x + TILE, y + 1.8); ctx.stroke();
+          // rubble, pipe stubs and sick growth along every walked surface
+          if (r < 0.22) {
+            poly([[x + 6, y], [x + 12, y - 9], [x + 21, y - 6], [x + 25, y]], C.stone, 2.4);
+            poly([[x + 22, y], [x + 28, y - 6], [x + 34, y]], C.stoneDark, 2);
+          } else if (r < 0.34) {
+            ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x + 14, y); ctx.lineTo(x + 14, y - 16);
+            ctx.lineTo(x + 26, y - 20); ctx.stroke();
+            ctx.strokeStyle = C.stone; ctx.lineWidth = 2.4; ctx.stroke();
+          } else if (r < 0.46) {
+            for (let g2 = 0; g2 < 4; g2++) {
+              const gx = x + 8 + g2 * 8;
+              ctx.strokeStyle = C.sick; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(gx, y);
+              ctx.quadraticCurveTo(gx + 3, y - 8, gx + 7 - g2 * 3, y - 13 - (g2 % 2) * 4);
+              ctx.stroke();
+            }
+          }
+        }
+        if (openBelow && r > 0.62) {
+          // cable or rebar hanging from a ceiling
+          ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x + 10 + r * 16, y + TILE);
+          ctx.quadraticCurveTo(x + 16 + r * 14, y + TILE + 22 + r * 20, x + 30, y + TILE + 10 + r * 14);
+          ctx.stroke();
+        }
+        if ((openL || openR) && !openAbove && r > 0.74) {
+          // a pipe running down a wall face
+          const wx = openL ? x + 5 : x + TILE - 5;
+          ctx.strokeStyle = INK; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(wx, y); ctx.lineTo(wx, y + TILE); ctx.stroke();
+          ctx.strokeStyle = C.stone; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(wx, y); ctx.lineTo(wx, y + TILE); ctx.stroke();
+        }
+        // ink hatching
+        ctx.strokeStyle = 'rgba(23,18,15,0.35)'; ctx.lineWidth = 1;
+        const k = (tx * 7 + ty * 13) % 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 6 + k * 8, y + TILE - 4); ctx.lineTo(x + 14 + k * 8, y + 8);
+        ctx.stroke();
+        if (extra.has(tx + ',' + ty)) {
+          ctx.fillStyle = 'rgba(232,164,74,0.14)'; ctx.fillRect(x, y, TILE, TILE);
+        }
+      } else if (ch === '=') {
+        ctx.fillStyle = C.stoneLit; ctx.fillRect(x, y, TILE + 0.6, 9);
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, y + 1.5); ctx.lineTo(x + TILE, y + 1.5); ctx.stroke();
+        ctx.strokeStyle = 'rgba(23,18,15,0.5)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x + 8, y + 9); ctx.lineTo(x + 8, y + 18);
+        ctx.moveTo(x + 30, y + 9); ctx.lineTo(x + 30, y + 16); ctx.stroke();
+      } else if (ch === 'H') {
+        ctx.strokeStyle = INK; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y); ctx.lineTo(x + 10, y + TILE);
+        ctx.moveTo(x + 30, y); ctx.lineTo(x + 30, y + TILE); ctx.stroke();
+        ctx.strokeStyle = C.stoneLit; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x + 10, y + 12); ctx.lineTo(x + 30, y + 12);
+        ctx.moveTo(x + 10, y + 30); ctx.lineTo(x + 30, y + 30); ctx.stroke();
+      }
+    }
+  }
+  // shadow pools: soft-edged, so a dark patch reads as unlit air, never as a black box
+  if (r.dark) for (const d of r.dark) {
+    const x = d[0] * TILE - cam.x, y = d[1] * TILE - cam.y;
+    const w = (d[2] - d[0] + 1) * TILE, h = (d[3] - d[1] + 1) * TILE;
+    const cx = x + w / 2, cy = y + h / 2, rr = Math.max(w, h) * 0.62;
+    const g = ctx.createRadialGradient(cx, cy, rr * 0.25, cx, cy, rr);
+    g.addColorStop(0, 'rgba(10,14,16,0.56)');
+    g.addColorStop(0.7, 'rgba(10,14,16,0.38)');
+    g.addColorStop(1, 'rgba(10,14,16,0)');
+    ctx.save(); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rr * 1.15, rr * 0.9, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+}
+
+// Emergency lamps: the one warm light left in Trạm B, and the reason a shadow is a shadow.
+function drawLamps() {
+  const r = roomAt(state.roomKey);
+  if (!r.lamps) return;
+  for (const l of r.lamps) {
+    const x = l[0] * TILE + TILE / 2 - cam.x, y = l[1] * TILE + TILE / 2 - cam.y;
+    if (x < -260 || x > W + 260) continue;
+    const flick = 0.86 + 0.14 * Math.sin(state.t * 7 + l[0]) * Math.sin(state.t * 2.3 + l[1]);
+    ctx.save();
+    const g = ctx.createRadialGradient(x, y, 8, x, y, 230);
+    g.addColorStop(0, `rgba(239,173,81,${0.26 * flick})`);
+    g.addColorStop(0.45, `rgba(239,173,81,${0.10 * flick})`);
+    g.addColorStop(1, 'rgba(239,173,81,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y + 40, 210, 190, 0, 0, 7); ctx.fill();
+    // the cone of light falling to the floor
+    ctx.globalAlpha = 0.09 * flick;
+    poly([[x - 11, y + 4], [x + 11, y + 4], [x + 110, y + 330], [x - 110, y + 330]], C.amber, 0);
+    ctx.globalAlpha = 1;
+    // the fitting itself
+    poly([[x - 4, y - 18], [x + 4, y - 18], [x + 4, y - 4], [x - 4, y - 4]], C.stoneDark, 2.2);
+    poly([[x - 13, y - 5], [x + 13, y - 5], [x + 9, y + 9], [x - 9, y + 9]], C.stone, 2.6);
+    blob(x, y + 4, 6, 5, C.amberPale, 2);
+    ctx.restore();
+  }
+}
+
+function drawObjects(p) {
+  for (const o of objectsHere()) {
+    if (!objVisible(o)) continue;
+    const q = objWorldPos(o), x = q.x - cam.x, y = q.y - cam.y;
+    switch (o.t) {
+      case 'bench': {
+        poly([[x - 30, y], [x - 26, y - 20], [x + 26, y - 20], [x + 30, y]], C.hideDark);
+        poly([[x - 28, y - 20], [x - 26, y - 26], [x + 26, y - 26], [x + 28, y - 20]], C.hide);
+        poly([[x - 26, y - 26], [x - 24, y - 56], [x - 16, y - 56], [x - 18, y - 26]], C.hide);
+        blob(x + 22, y - 62, 7, 9, C.amberPale, 2.6);
+        poly([[x + 16, y - 54], [x + 28, y - 54], [x + 26, y - 26], [x + 18, y - 26]], C.hideDark, 2.4);
+        ctx.save(); ctx.globalAlpha = 0.22;
+        blob(x + 22, y - 60, 46, 46, C.amber, 0); ctx.restore();
+        break;
+      }
+      case 'may': drawMay(x, y, -1, state.t * 2); break;
+      case 'door': {
+        ctx.fillStyle = 'rgba(12,16,18,0.6)'; ctx.fillRect(x - 6, y - 118, 44, 118);
+        break;
+      }
+      case 'shutter': {
+        ctx.save();
+        poly([[x - 18, y], [x - 18, y - 120], [x + 20, y - 120], [x + 20, y]], C.stone);
+        ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        for (let i = 0; i < 9; i++) {
+          ctx.beginPath(); ctx.moveTo(x - 18, y - 12 * i - 4); ctx.lineTo(x + 20, y - 12 * i - 4); ctx.stroke();
+        }
+        poly([[x - 18, y - 120], [x + 20, y - 120], [x + 20, y - 128], [x - 18, y - 128]], C.red, 2.4);
+        ctx.restore();
+        break;
+      }
+      case 'lever': {
+        poly([[x - 12, y], [x - 10, y - 14], [x + 10, y - 14], [x + 12, y]], C.stone);
+        const ang = state.world.gantry ? 0.9 : -0.8;
+        ctx.save(); ctx.translate(x, y - 14); ctx.rotate(ang);
+        poly([[-4, 0], [-3, -40], [3, -40], [4, 0]], C.hide);
+        blob(0, -44, 7, 7, state.world.gantry ? C.sickPale : C.red, 2.6);
+        ctx.restore();
+        break;
+      }
+      case 'cache': {
+        const half = state.world.cacheTaken === 1;
+        poly([[x - 24, y], [x - 22, y - 26], [x + 22, y - 26], [x + 24, y]], C.hideDark);
+        poly([[x - 22, y - 26], [x - 20, y - 34], [x + 20, y - 34], [x + 22, y - 26]], C.hide);
+        if (!half) {
+          poly([[x - 12, y - 34], [x - 10, y - 46], [x - 2, y - 46], [x - 4, y - 34]], C.paper, 2.2);
+          poly([[x + 2, y - 34], [x + 4, y - 44], [x + 12, y - 44], [x + 10, y - 34]], C.sickPale, 2.2);
+        } else {
+          poly([[x - 2, y - 34], [x, y - 44], [x + 8, y - 44], [x + 6, y - 34]], C.paper, 2.2);
+        }
+        poly([[x - 8, y - 20], [x + 8, y - 20], [x + 8, y - 16], [x - 8, y - 16]], C.red, 1.8);
+        poly([[x - 2, y - 26], [x + 2, y - 26], [x + 2, y - 10], [x - 2, y - 10]], C.red, 1.8);
+        break;
+      }
+      case 'body': {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(0.06);
+        ctx.globalAlpha = 0.35; blob(0, -2, 40, 6, INK, 0); ctx.globalAlpha = 1;
+        poly([[-42, 0], [-38, -16], [10, -22], [34, -14], [36, 0]], C.hide);
+        poly([[-44, -14], [-30, -24], [-22, -12], [-38, -6]], C.hideDark, 2.4);
+        poly([[20, -22], [34, -30], [40, -18], [28, -12]], C.flesh, 2.4);
+        poly([[-6, -22], [8, -24], [10, -14], [-4, -12]], C.stone, 2.2);
+        blob(-14, -8, 9, 4, C.red, 1.8);
+        ctx.restore();
+        break;
+      }
+      case 'scarf': {
+        ctx.save(); ctx.translate(x, y - 10);
+        ctx.beginPath(); ctx.moveTo(-18, 6);
+        ctx.quadraticCurveTo(-4, -16 + Math.sin(state.t * 2) * 3, 14, -2);
+        ctx.quadraticCurveTo(22, 4, 18, 12);
+        ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.strokeStyle = C.sickPale; ctx.lineWidth = 5; ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'gate': {
+        poly([[x - 26, y], [x - 26, y - 150], [x + 30, y - 150], [x + 30, y]], C.stoneDark);
+        ctx.strokeStyle = INK; ctx.lineWidth = 3.4;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.moveTo(x - 26 + i * 11, y); ctx.lineTo(x - 26 + i * 11, y - 150); ctx.stroke();
+        }
+        ctx.save(); ctx.globalAlpha = 0.35;
+        const gg = ctx.createLinearGradient(x, y - 150, x, y);
+        gg.addColorStop(0, C.sickPale); gg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gg; ctx.fillRect(x - 26, y - 150, 56, 150);
+        ctx.restore();
+        break;
+      }
+    }
+  }
+}
+
+function drawHeroAt(p) {
+  const x = p.x - cam.x, y = p.y - cam.y;
+  const opt = { crouch: p.crouch, moving: Math.abs(p.vx) > 18 && p.onGround,
+                atk: p.atkPhase, parry: p.parryOk > 0 };
+  ctx.save();
+  if (p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0) ctx.globalAlpha = 0.45;
+  // a lantern-warm pool under the hero, so the figure sits on the ground
+  const lg = ctx.createRadialGradient(x, y - 24, 6, x, y - 24, 110);
+  lg.addColorStop(0, 'rgba(232,164,74,0.14)'); lg.addColorStop(1, 'rgba(232,164,74,0)');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x, y - 18, 110, 70, 0, 0, 7); ctx.fill();
+  ctx.translate(x, y); ctx.scale(1.18, 1.18);
+  if (p.id === 'kien') drawKien(0, 0, p.face, p.phase, opt);
+  else drawHac(0, 0, p.face, p.phase, opt);
+  ctx.restore();
+  if (p.pry > 0) {
+    const f = Math.min(1, p.pry / tune.pryTime);
+    ctx.fillStyle = 'rgba(23,18,15,0.7)'; ctx.fillRect(x - 32, y - p.h - 32, 64, 10);
+    ctx.fillStyle = C.red; ctx.fillRect(x - 30, y - p.h - 30, 60 * f, 6);
+  }
+}
+
+function drawSightCones() {
+  for (const e of state.enemies) {
+    if (e.dead || e.room !== state.roomKey) continue;
+    const x = e.x - cam.x, y = e.y - cam.y;
+    if (e.kind === 'dog' || (e.kind === 'embracer' && e.mode !== 'asleep')) {
+      const ey = y - e.h * 0.6;
+      const dark = false;
+      const range = tune.sightRange, ha = tune.sightHalfAngle * Math.PI / 180;
+      ctx.save();
+      ctx.translate(x, ey); ctx.scale(e.face, 1);
+      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, range);
+      const col = e.sus >= 1 ? '207,60,39' : '232,164,74';
+      g.addColorStop(0, `rgba(${col},0.26)`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, range, -ha, ha); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    if (e.kind === 'mother' && e.open > 0) {
+      ctx.save(); ctx.globalAlpha = 0.3;
+      blob(x, y - e.h * 0.5, tune.sporeRadius, tune.sporeRadius * 0.8, C.sick, 0);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(156,171,77,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y - e.h * 0.5, tune.sporeRadius, tune.sporeRadius * 0.8, 0, 0, 7); ctx.stroke();
+    }
+  }
+}
+
+function drawFx() {
+  for (const f of state.fx) {
+    const x = f.x - cam.x, y = f.y - cam.y, k = f.life / f.max;
+    if (f.t === 'ring') {
+      ctx.strokeStyle = `rgba(210,200,180,${0.55 * k})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(x, y, f.r * (1.1 - k), f.r * (1.1 - k) * 0.42, 0, 0, 7); ctx.stroke();
+    } else {
+      ctx.fillStyle = f.color; ctx.globalAlpha = k;
+      ctx.fillRect(x - 2, y - 2, 4, 4); ctx.globalAlpha = 1;
+    }
+  }
+  for (const b of state.bricks) {
+    const x = b.x - cam.x, y = b.y - cam.y;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(b.spin);
+    poly([[-8, -5], [8, -6], [9, 5], [-7, 6]], C.stoneLit, 2.4);
+    ctx.restore();
+  }
+}
+
+function drawAsh(thick) {
+  ctx.save();
+  for (const m of ash) {
+    ctx.globalAlpha = m.a * (0.6 + 0.4 * thick);
+    ctx.fillStyle = C.paperDim;
+    ctx.fillRect(m.x, m.y, m.r, m.r);
+  }
+  ctx.restore();
+}
+
+// ---- HUD ----------------------------------------------------------------------------------
+function drawHeart(x, y, full) {
+  const pts = [[x, y + 7], [x - 9, y - 1], [x - 5, y - 8], [x, y - 4], [x + 5, y - 8], [x + 9, y - 1]];
+  poly(pts, full ? C.red : 'rgba(23,18,15,0.55)', 2.4);
+}
+function drawHud(p) {
+  // top-left: who you are and your hits
+  ctx.save();
+  ctx.fillStyle = 'rgba(23,18,15,0.55)';
+  ctx.fillRect(14, 12, 320, 66);
+  ctx.strokeStyle = 'rgba(210,200,180,0.35)'; ctx.lineWidth = 2;
+  ctx.strokeRect(14, 12, 320, 66);
+  text(`${p.def.name} — ${p.def.who}`, 28, 32, 22, C.paper, 'left');
+  for (let i = 0; i < p.maxHp; i++) drawHeart(36 + i * 24, 60, i < p.hp);
+  ctx.restore();
+
+  // top-right: chapter, room, trust-free (no numbers the fiction would not know)
+  ctx.save();
+  ctx.fillStyle = 'rgba(23,18,15,0.55)';
+  ctx.fillRect(W - 334, 12, 320, 66);
+  ctx.strokeStyle = 'rgba(210,200,180,0.35)'; ctx.lineWidth = 2;
+  ctx.strokeRect(W - 334, 12, 320, 66);
+  text(`Chương ${state.chapter === 1 ? 'một' : 'hai'}`, W - 28, 32, 22, C.paper, 'right');
+  text(roomAt(state.roomKey).name, W - 28, 60, 20, C.paperDim, 'right');
+  ctx.restore();
+
+  // the player's own noise ring, drawn at the feet
+  const nr = heroNoise(p);
+  if (nr > 0) {
+    const x = p.x - cam.x, y = p.y - cam.y;
+    ctx.strokeStyle = p.crouch ? 'rgba(156,171,77,0.5)' : 'rgba(232,164,74,0.55)';
+    ctx.lineWidth = 2;
+    const pulse = 0.65 + 0.35 * Math.sin(state.t * 8);
+    ctx.beginPath(); ctx.ellipse(x, y, nr * pulse, nr * pulse * 0.4, 0, 0, 7); ctx.stroke();
+  }
+
+  // the skill chip
+  ctx.save();
+  ctx.fillStyle = 'rgba(23,18,15,0.5)'; ctx.fillRect(14, 90, 230, 34);
+  const ready = p.def.skill === 'brick' ? p.cool <= 0 : p.cool <= 0;
+  text(p.def.skill === 'brick' ? (ready ? 'K — ném gạch' : 'K — nhặt viên khác…')
+                               : (p.parryOk > 0 ? 'K — ĐANG ĐỠ' : 'K — đỡ-phản'),
+       28, 107, 20, ready || p.parryOk > 0 ? C.amberPale : C.paperDim, 'left');
+  ctx.restore();
+
+  // the prompt on a nearby object
+  if (state.nearObj) {
+    const s = objPrompt(state.nearObj);
+    if (s) {
+      const q = objWorldPos(state.nearObj);
+      const x = clamp(q.x - cam.x, 180, W - 180), y = clamp(q.y - cam.y - 130, 60, H - 180);
+      ctx.save();
+      ctx.font = `20px ${FONT}`; const wd = ctx.measureText(s).width;
+      ctx.fillStyle = 'rgba(23,18,15,0.78)'; ctx.fillRect(x - wd / 2 - 14, y - 17, wd + 28, 34);
+      ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.strokeRect(x - wd / 2 - 14, y - 17, wd + 28, 34);
+      text(s, x, y, 20, C.amberPale);
+      ctx.restore();
+    }
+  }
+
+  // captions, bottom
+  state.captions.forEach((c, i) => {
+    const a = Math.min(1, c.t / 0.7);
+    ctx.save(); ctx.globalAlpha = a;
+    const y = H - 104 + i * 30;
+    ctx.font = `21px ${FONT}`; const wd = ctx.measureText(c.s).width;
+    ctx.fillStyle = 'rgba(23,18,15,0.72)'; ctx.fillRect(W / 2 - wd / 2 - 14, y - 15, wd + 28, 30);
+    text(c.s, W / 2, y, 21, C.paper);
+    ctx.restore();
+  });
+}
+
+function drawMap() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(14,18,20,0.88)'; ctx.fillRect(0, 0, W, H);
+  text('BẢN ĐỒ — Trạm B', W / 2, 92, 40, C.paper);
+  const cw = 150, chh = 92, ox = W / 2 - 2 * cw, oy = 170;
+  for (const key in ROOMS) {
+    const c = roomCol(key), r = roomRow(key);
+    const x = ox + c * cw, y = oy + r * chh;
+    const seen = state.visited[key];
+    ctx.fillStyle = seen ? 'rgba(74,85,92,0.95)' : 'rgba(35,42,47,0.5)';
+    ctx.fillRect(x, y, cw - 12, chh - 12);
+    ctx.strokeStyle = seen ? C.paperDim : 'rgba(210,200,180,0.2)'; ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, cw - 12, chh - 12);
+    if (seen) text(ROOMS[key].name, x + (cw - 12) / 2, y + (chh - 12) / 2, 18, C.paper);
+    if (key === state.roomKey) {
+      ctx.strokeStyle = C.amber; ctx.lineWidth = 4; ctx.strokeRect(x - 3, y - 3, cw - 6, chh - 6);
+      blob(x + (cw - 12) / 2, y + chh - 28, 5, 5, C.amber, 2);
+    }
+  }
+  const lines = [
+    `Cửa cuốn khu B: ${state.world.shutter === 'shut' ? 'CÒN ĐÓNG' : 'đã mở'}`,
+    `Cầu gantry (Sảnh ↔ Cổng ngoài): ${state.world.gantry ? 'đã thả' : 'CÒN SẬP'}`,
+    `Kẻ Ôm ở Hành lang hẹp: ${state.world.embracerWoken ? 'đã tỉnh' : 'còn ngủ'}`,
+    `Hòm thuốc: ${['còn nguyên', 'còn một nửa', 'đã hết'][state.world.cacheTaken]}`,
+  ];
+  lines.forEach((s, i) => text(s, W / 2, oy + 3 * chh + 40 + i * 30, 21, i === 0 ? C.amberPale : C.paperDim));
+  text('Tab — đóng bản đồ', W / 2, H - 44, 20, C.paperDim);
+  ctx.restore();
+}
+
+function drawChoice() {
+  const c = state.choice;
+  ctx.save();
+  ctx.fillStyle = 'rgba(14,18,20,0.84)'; ctx.fillRect(0, 0, W, H);
+  const bx = 160, by = 150, bw = W - 320;
+  ctx.fillStyle = 'rgba(35,42,47,0.96)'; ctx.fillRect(bx, by, bw, H - 300);
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 3; ctx.strokeRect(bx, by, bw, H - 300);
+  text(c.title, W / 2, by + 52, 34, C.amberPale);
+  c.lines.forEach((s, i) => text(s, W / 2, by + 112 + i * 32, 22, C.paper));
+  c.opts.forEach((o, i) => {
+    const y = by + 112 + c.lines.length * 32 + 44 + i * 56;
+    ctx.fillStyle = 'rgba(23,18,15,0.6)'; ctx.fillRect(bx + 60, y - 22, bw - 120, 44);
+    ctx.strokeStyle = C.paperDim; ctx.lineWidth = 2; ctx.strokeRect(bx + 60, y - 22, bw - 120, 44);
+    text(`${i + 1}.  ${o.s}`, bx + 84, y, 22, C.paper, 'left');
+  });
+  text('Bấm số để chọn. Không có lựa chọn nào sai.', W / 2, H - 182, 20, C.paperDim);
+  ctx.restore();
+}
+
+// ---- Scenes ---------------------------------------------------------------------------------
+let scene, state;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, score: 0, gained: '',
+    chapter: 1, hero: null, roomKey: '0,1', visited: {},
+    enemies: [], noises: [], bricks: [], fx: [], captions: [],
+    world: { shutter: 'shut', gantry: false, cacheTaken: 0, embracerWoken: false,
+             killed: {}, trust: 0, kienChoice: '', hacChoice: '', scarf: 'there', kills: 0 },
+    bench: { room: '0,1', x: 9 * TILE + TILE / 2, y: 21 * TILE },
+    choice: null, ending: null, beat: '', nearObj: null,
+    shake: 0, fade: 0, dead: 0, map: false,
+  };
+  seedAsh();
+  startChapterOne();
+  snapCamera(state.hero);
+}
+
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, C.skyFar); g.addColorStop(1, C.skyNear);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = C.floor; ctx.fillRect(0, H - 150, W, 150);
+      ctx.fillStyle = C.stoneLit; ctx.fillRect(0, H - 150, W, 5);
+      ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, H - 148); ctx.lineTo(W, H - 148); ctx.stroke();
+      text('Mọi hình đều vẽ tay — mỗi loài một bóng dáng riêng', W / 2, 52, 26, C.paperDim);
+      const y = H - 150, t = state.t, S = 2.05;
+      const row = [
+        ['Kiên (người cha)', 108, () => drawKien(0, 0, 1, t * 5, { moving: true })],
+        ['Hạc (kẻ lang bạt)', 282, () => drawHac(0, 0, 1, t * 5, { moving: true })],
+        ['Bé Mây', 436, () => drawMay(0, 0, 1, t * 2)],
+        ['Kẻ Nghe', 586, () => drawListener({ phase: t * 3, vx: 20, mode: 'patrol' }, 0, 0, 1)],
+        ['Chó Tro', 762, () => drawDog({ phase: t * 4, vx: 20 }, 0, 0, 1)],
+        ['Kẻ Ôm', 952, () => drawEmbracer({ phase: t * 2, mode: 'patrol', tell: 0 }, 0, 0, 1)],
+        ['Mẹ Bào Tử', 1154, () => drawMother({ phase: t * 2, open: (t % 4) > 2.5 ? 1 : 0 }, 0, 0, 1)],
+      ];
+      for (const [name, x, fn] of row) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(S, S); fn(); ctx.restore();
+        text(name, x, H - 100, 20, C.paper);
+      }
+    },
+  },
+
+  title: {
+    update() {
+      if (anyHit('Enter', 'Space', 'NumpadEnter')) { reset(); scene = 'play'; }
+      if (anyHit('Digit2')) { reset(); state.world.shutter = 'pried'; state.world.gantry = true;
+        state.world.cacheTaken = 1; state.world.kienChoice = 'gave'; state.world.trust = 3;
+        startChapterTwo(); snapCamera(state.hero); scene = 'play'; }
+    },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1d2428'); g.addColorStop(1, '#0f1416');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.globalAlpha = 0.5;
+      for (let i = 0; i < 8; i++) {
+        const bx = i * 180 - 60, bh = 140 + ((i * 97) % 5) * 60;
+        poly([[bx, H], [bx, H - bh], [bx + 50, H - bh - 30], [bx + 130, H - bh + 14], [bx + 160, H]],
+             C.stoneDark, 2.4);
+      }
+      ctx.restore();
+      drawAsh(1);
+      drawKien(430, H - 150, 1, 0.6, {});
+      drawHac(860, H - 150, -1, 0.6, {});
+      text(TITLE, W / 2, 128, 72, C.paper);
+      text(SUBTITLE, W / 2, 186, 32, C.amberPale);
+      text('Hai người sống sót, cùng một khu đổ nát. Không ai là kẻ ác.', W / 2, 242, 23, C.paperDim);
+      CONTROLS.forEach((c, i) => text(c, W / 2, 316 + i * 32, 20, C.paper));
+      text('Enter — bắt đầu Chương một', W / 2, H - 92, 26, C.amberPale);
+      text('2 — vào thẳng Chương hai (xem phần sau)', W / 2, H - 52, 19, C.paperDim);
+    },
+  },
+
+  play: {
+    update(dt) {
+      state.t += dt;
+      if (anyHit('KeyP', 'Escape')) { scene = 'pause'; return; }
+      if (anyHit('Tab')) state.map = !state.map;
+      if (state.map) { updateAsh(dt, 1); return; }
+
+      // an open choice holds the world still
+      if (state.choice) {
+        const c = state.choice;
+        for (let i = 0; i < c.opts.length; i++) {
+          if (anyHit('Digit' + (i + 1), 'Numpad' + (i + 1))) {
+            state.choice = null;
+            c.opts[i].run();
+            state.world.trust = Math.max(-9, state.world.trust);
+            tone(440, 0.18, 'sine', 0.12);
+            if (c.after) c.after();
+            break;
+          }
+        }
+        return;
+      }
+
+      const p = state.hero;
+
+      // fades between beats
+      if (state.fade > 0) {
+        state.fade -= dt;
+        if (state.fade <= 0) {
+          if (state.beat === 'ch1end') { state.beat = ''; startChapterTwo(); snapCamera(state.hero); }
+          else if (state.beat === 'end') { scene = 'results'; }
+        }
+        updateAsh(dt, 1);
+        return;
+      }
+
+      // death and the walk back
+      if (state.dead > 0) {
+        state.dead -= dt;
+        if (state.dead <= 0) {
+          state.roomKey = state.bench.room;
+          p.x = state.bench.x; p.y = state.bench.y;
+          p.vx = p.vy = 0; p.hp = p.maxHp; p.invuln = 1;
+          resetEnemies(); snapCamera(p);
+          say('Bạn tỉnh lại bên ghế nghỉ. Không mất gì cả.');
+        }
+        updateAsh(dt, 1);
+        return;
+      }
+
+      updateHero(p, dt);
+      updateUse(p, dt);
+      updateBricks(dt);
+      tryRoomChange(p);
+
+      for (const e of state.enemies) if (e.room === state.roomKey) updateEnemy(e, dt, p);
+
+      for (let i = state.noises.length - 1; i >= 0; i--) {
+        state.noises[i].t -= dt; if (state.noises[i].t <= 0) state.noises.splice(i, 1);
+      }
+      for (let i = state.fx.length - 1; i >= 0; i--) {
+        const f = state.fx[i]; f.life -= dt;
+        if (f.t === 'bit') { f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
+        if (f.life <= 0) state.fx.splice(i, 1);
+      }
+      for (let i = state.captions.length - 1; i >= 0; i--) {
+        state.captions[i].t -= dt; if (state.captions[i].t <= 0) state.captions.splice(i, 1);
+      }
+      state.shake = Math.max(0, state.shake - dt * 36);
+
+      let near = 0;
+      for (const e of state.enemies)
+        if (!e.dead && e.room === state.roomKey && Math.abs(e.x - p.x) < 420) near = 1;
+      updateAsh(dt, 1 + near * (tune.ashNearMult - 1));
+      updateCamera(p, dt);
+      checkBeats();
+    },
+
+    draw() {
+      const sh = state.shake;
+      ctx.save();
+      if (sh > 0.4) ctx.translate((rng() - 0.5) * sh, (rng() - 0.5) * sh);
+      drawBackdrop();
+      drawTiles();
+      drawLamps();
+      drawSightCones();
+      drawObjects(state.hero);
+      for (const e of state.enemies) if (e.room === state.roomKey && !e.dead) drawEnemy(e);
+      for (const e of state.enemies) if (e.room === state.roomKey && e.dead) {
+        const x = e.x - cam.x, y = e.y - cam.y;
+        ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(x, y); ctx.rotate(1.5);
+        if (e.kind === 'listener') drawListener({ phase: 0, vx: 0, mode: 'dead' }, 0, 0, 1);
+        if (e.kind === 'dog') drawDog({ phase: 0, vx: 0 }, 0, 0, 1);
+        if (e.kind === 'embracer') drawEmbracer({ phase: 0, mode: 'asleep', tell: 0 }, 0, 0, 1);
+        if (e.kind === 'mother') drawMother({ phase: 0, open: 0 }, 0, 0, 1);
+        ctx.restore();
+      }
+      drawFx();
+      if (state.hero) drawHeroAt(state.hero);
+      drawAsh(1);
+      ctx.restore();
+      drawVignette();
+      if (state.hero) drawHud(state.hero);
+      if (state.dead > 0) {
+        ctx.fillStyle = `rgba(14,18,20,${Math.min(0.8, (1.4 - state.dead) * 1.2)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (state.fade > 0) {
+        ctx.fillStyle = `rgba(14,18,20,${Math.min(1, 1.7 - Math.abs(state.fade - 0.8) * 1.3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (state.choice) drawChoice();
+      if (state.map) drawMap();
+    },
+  },
+
+  pause: {
+    update() { if (anyHit('KeyP', 'Escape')) scene = 'play';
+               if (anyHit('KeyR')) { reset(); scene = 'play'; } },
+    draw() {
+      scenes.play.draw();
+      ctx.fillStyle = 'rgba(14,18,20,0.75)'; ctx.fillRect(0, 0, W, H);
+      text('Tạm dừng', W / 2, H / 2 - 70, 54, C.paper);
+      CONTROLS.forEach((c, i) => text(c, W / 2, H / 2 - 4 + i * 32, 20, C.paperDim));
+      text('P — chơi tiếp    ·    R — chơi lại từ đầu    ·    M — tắt tiếng', W / 2, H / 2 + 124, 23, C.amberPale);
+    },
+  },
+
+  results: {
+    update() {
+      if (anyHit('Enter', 'Space')) { reset(); scene = 'title'; }
+      if (anyHit('KeyR')) { reset(); scene = 'play'; }
+    },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1d2428'); g.addColorStop(1, '#0f1416');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      drawAsh(1);
+      const e = state.ending || endingFor();
+      text('Cái kết của thế giới', W / 2, 92, 24, C.paperDim);
+      text(e.title, W / 2, 152, 58, C.amberPale);
+      e.lines.forEach((s, i) => text(s, W / 2, 232 + i * 36, 22, C.paper));
+      const w = state.world;
+      const log = [
+        `Cửa cuốn khu B: ${w.shutter === 'shut' ? 'bạn để nguyên' : w.shutter === 'pried' ? 'Kiên nạy mở' : 'Hạc đạp bung'}`,
+        `Cầu gantry: ${w.gantry ? 'Kiên đã thả' : 'không ai thả'}`,
+        `Hòm thuốc: ${['còn nguyên', 'Kiên để lại một nửa', 'bị vét sạch'][w.cacheTaken]}`,
+        `Kẻ Ôm: ${w.embracerWoken ? 'bị đánh thức' : 'ngủ suốt'}`,
+        `Quái bị hạ: ${w.kills || 0}`,
+        `Kiên trước thân người nằm: ${({ gave: 'để lại thuốc', took: 'lấy túi đồ', passed: 'đi qua' })[w.kienChoice] || '—'}`,
+        `Hạc trước mảnh khăn: ${({ left: 'để nguyên', took: 'cầm đi', erased: 'xoá dấu chân' })[w.hacChoice] || '—'}`,
+      ];
+      text('Những gì hai người để lại cho nhau', W / 2, 398, 23, C.amberPale);
+      log.forEach((s, i) => text(s, W / 2, 436 + i * 29, 20, C.paperDim));
+      text('Enter — về màn đầu    ·    R — chơi lại ngay', W / 2, H - 52, 23, C.paper);
+    },
+  },
+};
+
+// ---- Loop -------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive -----------------------------------------------------
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

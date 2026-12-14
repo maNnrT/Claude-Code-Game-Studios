@@ -1,0 +1,46 @@
+time	2026-12-14 03:48:59
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: 2D vẽ tay, nét mực dày và mảng sơn phủ, đặt trong tro bụi hậu hạt nhân. Nhân vật và quái là chỗ sáng/tối rõ nhất màn hình, nền giữ trong dải hẹp hơn; viền sáng hổ phách tách người khỏi nền. Hình khối: người gầy, góc cạnh, vai lệch; quái phình và sai tỉ lệ. Bảng màu: tro xám-xanh (nền), vàng-xanh bệnh (vùng nhiễm xạ), hổ phách ấm (đèn, ghế nghỉ — chỗ an toàn), đỏ son *chỉ* cho nguy hiểm và máu; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào mặt, bàn tay và vũ khí; nền để thưa sau chỗ chơi. Một mật độ nét, một luật viền, một kiểu đổ bóng. Nét riêng: tro bay chậm trôi ngang màn hình suốt, dày thêm khi có quái gần. Mọi hình đều vẽ, không emoji, không hình tròn trơn.	
+checklist	L2	unlisted	-	References: Hades & Hades II (nét mực, mảng sơn, viền sáng) · The Last of Us Part II (chuyển chương giữa hai người đối đầu) · Hollow Knight (ghế nghỉ, bản đồ tự lấp dần).	
+checklist	L3	unlisted	-	View: 2D · Camera: `follow2d`, nhìn ngang; camera dẫn theo hướng đi, đứng yên qua các cú nhảy thường, dừng ở mép mỗi phòng.	
+checklist	F1	unlisted	-	Hai chương chơi lần lượt theo cốt truyện — người cha, rồi gã lang bạt — qua cùng một khu	
+checklist	F2	unlisted	-	Trạng thái thế giới mang sang: cửa mở/chặn, quái còn sống/đã chết, thuốc đã lấy; chương sau gặp đúng cái bạn để lại	
+checklist	F3	unlisted	-	Bộ kỹ năng riêng, không khóa lối chơi: người cha (ngồi thấp im tiếng, ném gạch đánh lạc hướng, nạy cửa) · gã lang bạt (đòn nặng, đỡ-phản, đạp vỡ vật cản)	
+checklist	F4	unlisted	-	4 loại quái, mỗi loại một bóng dáng và một kiểu đe dọa khác nhau: Kẻ Nghe (mù, theo tiếng) · Chó Tro (nhìn, nhanh) · Kẻ Ôm (bọc giáp, chặn lối) · Mẹ Bào Tử (đứng yên, nhả khí độc) *(guessed — tên và loại)*	
+checklist	F5	unlisted	-	Nón nhìn vẽ trên sàn + vòng tiếng động quanh người chơi; con quái thoáng thấy bạn thì dấu nghi ngờ đầy dần, không báo động ngay	
+checklist	F6	unlisted	-	Ghế nghỉ (hồi máu, lưu, đánh dấu lối còn khóa) + bản đồ tự lấp dần theo từng phòng	
+checklist	F7	unlisted	-	Lock-key chéo: 3 chỗ nhân vật này mở đường cho nhân vật kia, mỗi chỗ đều có đường vòng đi được nhưng tốn công hơn	
+checklist	F8	unlisted	-	3 cái kết của thế giới, quyết bởi 2 cuộc đụng độ giữa hai người cộng với cảnh cuối *(inferred (strong))*	
+checklist	S1	unlisted	-	lén lút, ẩn nấp · in the slice	
+checklist	S2	unlisted	-	chiến đấu cận chiến mạnh mẽ · in the slice	
+checklist	S3	unlisted	-	kỹ năng đặc trưng gắn với xuất thân từng nhân vật · in the slice	
+checklist	S4	unlisted	-	lựa chọn của nhân vật này ảnh hưởng nhân vật kia · in the slice	
+checklist	S5	unlisted	-	nhiều cái kết · in the slice	
+checklist	S6	unlisted	-	thiết kế lock-key, mở đường cho nhau · in the slice	
+checklist	S7	unlisted	-	cốt truyện chuyển chương giữa hai nhân vật · in the slice	
+checklist	S8	unlisted	-	con gái người cha · thin stand-in *(guessed)*	
+checklist	M1	unlisted	-	*(guessed)* Mở ra ở một ghế nghỉ dưới hầm: người cha đang quấn áo quanh con gái ngủ.	
+checklist	M2	unlisted	-	Không có chữ dạy — con bé ho một tiếng, và luồng gió kéo tro về phía lối ra bên phải.	
+checklist	M3	unlisted	-	Bạn đi, học nhảy qua một khe nứt sàn.	
+checklist	M4	unlisted	-	Hành lang sau đó có con quái đầu tiên: Kẻ Nghe, mù, đi theo tiếng động — chạy thì nó quay phắt lại, ngồi thấp (S) thì vòng tròn tiếng động quanh chân bạn co lại và nó đi lướt qua.	
+checklist	M5	unlisted	-	Cuối hành lang là một cửa cuốn kẹt nửa chừng; bấm E để nạy, cửa bật mở rất to, Kẻ Nghe lao tới, bạn chui lọt và cửa sập sau lưng.	
+checklist	M6	unlisted	-	Màn hình dừng một nhịp, một dòng chữ nhỏ: "Cửa cuốn khu B — đã mở."	
+checklist	M7	unlisted	-	Đó là mối nối: nó mở cho bạn, và nó cũng sẽ mở sẵn cho gã lang bạt ở chương sau — kể cả khi bạn không muốn vậy.	
+checklist	C1	unlisted	-	Nguy hiểm thật đến trong 60–90 giây đầu (Kẻ Nghe ở hành lang mở màn).	
+checklist	C2	unlisted	-	Nhìn chung game dễ: chết là về ghế nghỉ gần nhất, không mất gì, không có game over.	
+checklist	C3	unlisted	-	Hai chỗ siết độ khó (một chút thôi): giữa chương người cha, một phòng có hai Kẻ Nghe và một Chó Tro *nhìn được* — không đánh thắng nổi cả ba, phải tính đường; và trong chương gã lang bạt, một Kẻ Ôm bọc giáp chặn lối hẹp, phải đỡ-phản đúng nhịp mới qua.	
+checklist	C4	unlisted	-	Về sau quái không mạnh thêm, mà đứng chung với nhau theo kiểu khó chịu hơn.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	19px Georgia, "Times New Roman", serif	tabular	0
+measure	step-time	play	0.026	2.600	862
+lane	play	stop	14.4	256
+uncaught	play	0
+text	play	canvas	28,22,192,43	30.0	11.19	inside	Kiên — người cha
+text	play	canvas	1141,22,1252,43	30.0	11.19	inside	Chương một
+text	play	canvas	1140,51,1252,70	28.5	6.33	inside	Hành lang dài
+text	play	canvas	28,98,150,117	28.5	12.34	inside	K — ném gạch
+screen	play	drawn
+shot	play	prototypes/ash-between-us/evidence/play.png
+responds	changed	4
