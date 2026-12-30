@@ -13,6 +13,8 @@ Từ phần tra cứu ngay trên, bạn chốt lại phần gameplay muốn có:
 
 After play: *"ly thừa là sao nhỉ, và game cũng chưa hướng dẫn gì nữa"* — ly thừa bỏ hẳn (nó là thứ tự thêm, không có trong brief); hướng dẫn dạy trong lúc chơi, không có màn chữ ở đầu game.
 
+After play: *"1. các hướng dẫn chuyển sang dạng tự tắt 2. cho phép xem lại 3 ly sau khi đã úp xuống và tráo, nhưng mà xem 3 ly là gì thôi nhé chứ không phải xem chính xác ly nào ở vị trí nào"*
+
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
 **Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
@@ -33,7 +35,7 @@ After play: *"ly thừa là sao nhỉ, và game cũng chưa hướng dẫn gì n
 - View: 2D · Camera: `static`, nhìn thẳng xuống mặt bàn, khung không di chuyển.
 
 ## First minute
-Màn hình tối, chỉ có một bóng đèn và ba ly úp sấp. Không có màn hướng dẫn nào trước ván: con trỏ đi qua ly nào thì ly đó nhấc lên theo, mỗi ly có đĩa số `1 2 3` cố định dưới chân cho người không dùng chuột, và một dòng nhắc dưới bàn luôn nói bước tiếp theo phải làm gì bằng cả chuột lẫn phím. Mỗi thứ mới tự giải thích một lần duy nhất ngay lúc nó quan trọng, rồi thôi. Bạn bấm một ly và tay bạn với tới. Khách lấy một trong hai ly còn lại. Cả hai cùng uống; thanh say của bạn nhích, thanh của khách nhích nhiều hơn. Ván hai, ván ba — tới ván bốn thì một lá bài trên tay bạn hết xám: **Đập Ly**, ngưỡng 2, và bạn vừa đúng 5 say. Bạn bấm nó, một ly vỡ, bạn bỏ lượt uống đó và khách vẫn phải uống. Đó là khoảnh khắc ăn khớp: lá bài ấy sáng *vì* bạn đã uống quá nhiều.
+Màn hình tối, chỉ có một bóng đèn và ba ly úp sấp. Không có màn hướng dẫn nào trước ván: con trỏ đi qua ly nào thì ly đó nhấc lên theo, mỗi ly có đĩa số `1 2 3` cố định dưới chân cho người không dùng chuột, và một dòng nhắc dưới bàn luôn nói bước tiếp theo phải làm gì bằng cả chuột lẫn phím. Mỗi thứ mới tự giải thích một lần duy nhất ngay lúc nó quan trọng, rồi thôi. Mọi hướng dẫn đều tự tắt: dòng nhắc việc mờ dần sau vài giây và ngừng hiện hẳn sau ba lần bạn gặp bước đó, chỉ còn lại dòng trạng thái. Bạn bấm một ly và tay bạn với tới. Khách lấy một trong hai ly còn lại. Cả hai cùng uống; thanh say của bạn nhích, thanh của khách nhích nhiều hơn. Ván hai, ván ba — tới ván bốn thì một lá bài trên tay bạn hết xám: **Đập Ly**, ngưỡng 2, và bạn vừa đúng 5 say. Bạn bấm nó, một ly vỡ, bạn bỏ lượt uống đó và khách vẫn phải uống. Đó là khoảnh khắc ăn khớp: lá bài ấy sáng *vì* bạn đã uống quá nhiều.
 
 ## Challenge
 Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của khách đã lên 12 và bạn nhận ra mình đang phải chọn giữa ly nhẹ (an toàn, nhưng khách cũng chỉ nhích) và ly nặng (đẩy khách tới gần trần, nhưng cũng đẩy mình). **Bạn bắt đầu với 0 nến** — thua trận đầu là hết. Nến thứ nhất nhận sau khi qua đêm một. Về sau khách không đánh khá hơn, mà **trần của nó tăng** (6/12/18 → 36/42/48 → 66/72/78 → 108/138/168) và **luật của nó bắt đầu cắn**: Mù Mờ cộng 20 vào mọi ngưỡng bài, Tận Thế bóp bể rượu xuống chỉ còn −3 và 9.
@@ -58,7 +60,8 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật
 - [x] Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi
 - [x] Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút
-- [x] Dạy trong lúc chơi: dòng nhắc việc đổi theo từng bước, 8 lời nhắc một-lần-duy-nhất bật lên đúng lúc thứ đó mới quan trọng, bảng luật đầy đủ ở Tab
+- [x] Dạy trong lúc chơi, và mọi hướng dẫn tự tắt: dòng nhắc việc mờ dần rồi ngừng hẳn sau ba lần, 9 lời nhắc một-lần-duy-nhất, bảng luật đầy đủ ở Tab lúc nào cũng mở được
+- [x] Bảng "ván này có": ba loại rượu của ván luôn đọc lại được kể cả sau khi đã úp và xáo, xếp theo thứ tự cố định của riêng nó nên không hé lộ ly nào ở vị trí nào
 
 ## Your systems
 - ván russian roulette 3 ly rượu · in the slice
@@ -70,7 +73,8 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - hỗ trợ chuột · in the slice
 - luật của đối thủ đổi theo lượt · in the slice *(guessed)*
 - hít thở / giảm trần vĩnh viễn · in the slice *(guessed)*
-- dạy trong lúc chơi, không có màn hướng dẫn · in the slice
+- dạy trong lúc chơi, không có màn hướng dẫn, và hướng dẫn tự tắt · in the slice
+- xem lại ba ly là gì sau khi xáo, nhưng không xem được vị trí · in the slice
 
 ## Keep
 -

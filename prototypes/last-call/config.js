@@ -92,6 +92,8 @@ window.CONFIG = {
   drinkTime: { value: 0.75, min: 0.1, max: 3, step: 0.05 },
   settleTime: { value: 1.0, min: 0.1, max: 4, step: 0.05 },
   hintTime:    { value: 6.5,  min: 2,    max: 15,   step: 0.5 },
+  promptTime:  { value: 5.0,  min: 1,    max: 20,   step: 0.5 },
+  promptShows: { value: 3,    min: 0,    max: 20,   step: 1 },
   popTime: { value: 1.6, min: 0.3, max: 6, step: 0.1 }, // dòng chữ nổi lên rồi tắt
 
   // ---- Nhìn -----------------------------------------------------------------------------

@@ -580,6 +580,7 @@ function freshRun() {
     targeting: null, flip: null,
     pops: [], log: 'Khách đã ngồi xuống. Ba ly đã rót.',
     seen: {}, hintText: '', hintT: 0,
+    phaseSeen: {}, lastPhase: '', promptT: 0, poured: [],
     roundNo: 1, bothHands: false, skipDrink: false, lostMatch: false,
     showRules: false, overkill: false,
   };
@@ -633,6 +634,12 @@ function pourOne(night) {
   if (DRINKS[kind].secret) g.hidden = 1 + Math.floor(rng() * 9);
   return g;
 }
+// What is on the table this round, in a fixed order of its own, so reading it back
+// tells you the set and never which glass is where.
+function notePoured() {
+  state.poured = state.glasses.map(g => g.kind)
+    .sort((a, b) => DRINK_IDS.indexOf(a) - DRINK_IDS.indexOf(b));
+}
 function pourRound() {
   const night = state.night;
   const gs = [];
@@ -641,6 +648,7 @@ function pourRound() {
     gs[Math.floor(rng() * 3)] = { kind: 'nuoc', known: false, state: 'full', hidden: 0 };
   }
   state.glasses = gs;
+  notePoured();
   state.picked = -1; state.guestPick = -1; state.forced = -1;
   state.changes = 0; state.targeting = null; state.flip = null;
   state.phase = 'offer'; state.pt = 0;
@@ -738,6 +746,7 @@ function resolveFlip(stop) {
   g.kind = heads ? 'nuoc' : 'con'; g.known = true; g.hidden = 0;
   state.hand.splice(f.cardIndex, 1);
   state.flip = null;
+  notePoured();
   pop('Sấp Ngửa: ' + DRINKS[g.kind].name, heads ? C.sick : C.redPale);
   SFX.coin();
 }
@@ -852,6 +861,16 @@ function playUpdate(dt) {
   state.t += dt; state.pt += dt;
   state.margin = pMax() - state.pInt;
   if (state.hintT > 0) state.hintT -= dt;
+  if (state.promptT > 0) state.promptT -= dt;
+  // Guidance turns itself off: a step's prompt comes up when that step is new to
+  // you, fades on its own, and stops coming once you have met the step enough times.
+  const pkey = state.flip ? 'flip' : state.targeting ? 'target' : state.phase;
+  if (pkey !== state.lastPhase) {
+    state.lastPhase = pkey;
+    const n = (state.phaseSeen[pkey] || 0) + 1;
+    state.phaseSeen[pkey] = n;
+    state.promptT = n <= tune.promptShows ? tune.promptTime : 0;
+  }
   for (let i = state.pops.length - 1; i >= 0; i--) { state.pops[i].t -= dt; if (state.pops[i].t <= 0) state.pops.splice(i, 1); }
 
   // the table teaches itself, one thing at a time, the first time each one matters
@@ -868,6 +887,8 @@ function playUpdate(dt) {
       hint('danger', 'Bạn sắp chạm trần. Bấm C để hít thở — hạ say ngay, nhưng cắt vĩnh viễn một phần trần của bạn.');
     else if (state.coins >= tune.ruleCost)
       hint('coins', 'Xu đủ rồi: R tráo ba ly khác, T bắt khách đổi luật, C hít thở. Thắng ván và bỏ bài thừa thì được xu.');
+    else if (state.phase === 'choose')
+      hint('review', 'Góc trái luôn ghi ba ly của ván này là gì — nhưng không ghi ly nào ở đâu. Đó là phần bạn phải đoán.');
     else if (state.glasses.some(g => g.known && g.state === 'full'))
       hint('known', 'Ly ngửa mặt là ly bạn đã lật ra bằng lá Dò — chỉ bạn biết nó, khách thì không.');
   }
@@ -926,7 +947,7 @@ function playUpdate(dt) {
     if (state.pt >= tune.shuffleTime) {
       // the carried glass keeps its face up; the new ones go face down
       state.phase = 'choose'; state.pt = 0;
-      state.log = 'Chọn một ly — hoặc đánh bài trước.';
+      state.log = 'Khách còn cách trần ' + (gMax() - state.gInt) + ' say · bạn còn ' + state.margin + '.';
     }
     return;
   }
@@ -1146,17 +1167,43 @@ function playDraw() {
   for (let i = 0; i < state.hand.length; i++) drawCard(boxes[i], state.hand[i], i, canPlay(state.hand[i]));
   if (!state.hand.length) text('Tay không còn lá nào.', 750, 620, 18, C.paperDim);
 
-  // ---- what to do now, then what just happened
-  panel(290, 458, 700, 58, 'rgba(10,7,5,0.78)', 'rgba(224,162,67,0.22)');
-  text(prompt(), 640, 477, 18, C.amberPale);
-  text(state.log, 640, 500, 14, C.paperDim);
+  // ---- what to do now, then what just happened. The prompt fades on its own and
+  //      stops coming once you have met the step enough times; the log line stays.
+  const showPrompt = state.promptT > 0;
+  if (showPrompt) {
+    panel(290, 458, 700, 58, 'rgba(10,7,5,0.78)', 'rgba(224,162,67,0.22)');
+    ctx.save(); ctx.globalAlpha = clamp(state.promptT * 1.2, 0, 1);
+    text(prompt(), 640, 477, 18, C.amberPale);
+    ctx.restore();
+    text(state.log, 640, 500, 14, C.paperDim);
+  } else {
+    panel(360, 464, 560, 38, 'rgba(10,7,5,0.72)', 'rgba(224,162,67,0.16)');
+    text(state.log, 640, 483, 16, C.paper);
+  }
+
+  // ---- what is on the table this round: the three drinks, never their places
+  const pl = state.poured || [];
+  if (pl.length) {
+    panel(24, 150, 250, 120, 'rgba(16,11,8,0.82)');
+    text('VÁN NÀY CÓ', 36, 169, 15, C.paperDim, 'left');
+    text('(không rõ ly nào ở đâu)', 262, 169, 12, C.paperDim, 'right');
+    pl.forEach((k, i) => {
+      const d = DRINKS[k], yy = 196 + i * 23;
+      ctx.fillStyle = d.tint; ctx.beginPath(); ctx.arc(44, yy, 6, 0, 7); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8; ctx.stroke();
+      text(d.name, 58, yy, 15, C.paper, 'left');
+      const n = abvOf({ kind: k, hidden: 0 });
+      const v = d.mirror ? '=' + state.gInt : d.secret ? '?' : (n > 0 ? '+' : '') + n;
+      text(v, 262, yy, 15, n < 0 ? C.sick : C.amberPale, 'right');
+    });
+  }
 
   // ---- the one-line lesson, each only the first time it matters
   if (state.hintT > 0) {
     ctx.save();
     ctx.globalAlpha = clamp(state.hintT * 1.4, 0, 1) * clamp((tune.hintTime - state.hintT) * 4, 0, 1);
-    panel(210, 146, 860, 50, 'rgba(24,17,12,0.94)', C.amber);
-    wrapText(state.hintText, 640, 164, 16, C.paper, 820, 20, 2);
+    panel(292, 146, 700, 50, 'rgba(24,17,12,0.94)', C.amber);
+    wrapText(state.hintText, 642, 164, 15, C.paper, 666, 19, 2);
     ctx.restore();
   }
   state.pops.forEach((p, i) => {
