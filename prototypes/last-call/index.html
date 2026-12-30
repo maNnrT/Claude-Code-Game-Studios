@@ -573,12 +573,13 @@ function freshRun() {
     pInt: 0, gInt: 0,
     pBurn: 0, gBurn: 0, liver: 0,
     rule: 'none', ruleDrinks: 0,
-    glasses: [], leftover: null,
+    glasses: [],
     hand: [], deck: [],
     phase: 'offer', pt: 0,
     changes: 0, picked: -1, guestPick: -1, forced: -1,
     targeting: null, flip: null,
     pops: [], log: 'Khách đã ngồi xuống. Ba ly đã rót.',
+    seen: {}, hintText: '', hintT: 0,
     roundNo: 1, bothHands: false, skipDrink: false, lostMatch: false,
     showRules: false, overkill: false,
   };
@@ -587,6 +588,25 @@ function pMax() { return Math.max(4, playerMaxFor(state.night) - state.maxLoss);
 function gMax() { return guestMaxFor(state.night, state.match); }
 function scale() { return scaleFor(state.night); }
 function pop(s, col) { state.pops.push({ s, col: col || C.paper, t: tune.popTime }); if (state.pops.length > 4) state.pops.shift(); }
+// Teaching happens at the table, never on a screen before it: each thing explains
+// itself the first time it matters, then never again.
+function hint(id, s) {
+  if (state.seen[id]) return;
+  state.seen[id] = 1; state.hintText = s; state.hintT = tune.hintTime;
+}
+// What the table is waiting for, in plain words, naming mouse and key together.
+function prompt() {
+  if (state.flip) return 'Bấm Space hoặc bấm vào đồng xu để dừng nó.';
+  if (state.targeting) return CARDS[state.targeting.id].name + ' — chọn ly để dùng: 1 / 2 / 3, hoặc bấm vào ly.';
+  switch (state.phase) {
+    case 'offer': return 'Nhìn kỹ ba ly, rồi bấm Space (hoặc bấm vào bàn) để úp xuống và xáo.';
+    case 'shuffle': return 'Đang xáo…';
+    case 'choose': return 'Chọn một ly để uống: bấm 1 / 2 / 3, hoặc bấm vào ly.';
+    case 'reach': case 'drink': return 'Hai người cùng nâng ly.';
+    case 'settle': return 'Space hoặc bấm chuột để sang ván sau.';
+    default: return '';
+  }
+}
 
 // ---- The deck ---------------------------------------------------------------------------------
 function refillDeck() {
@@ -613,22 +633,14 @@ function pourOne(night) {
   if (DRINKS[kind].secret) g.hidden = 1 + Math.floor(rng() * 9);
   return g;
 }
-function pourRound(keepLeftover) {
+function pourRound() {
   const night = state.night;
-  const carried = keepLeftover && state.leftover ? state.leftover : null;
   const gs = [];
   for (let i = 0; i < 3; i++) gs.push(pourOne(night));
-  if (carried) {
-    const slot = Math.floor(rng() * 3);
-    gs[slot] = carried; carried.known = true; carried.state = 'full';
-  }
   if (ruleIs('wrong') && !gs.some(g => g.kind === 'nuoc')) {
-    let slot = Math.floor(rng() * 3);
-    if (gs[slot].known) slot = (slot + 1) % 3;
-    gs[slot] = { kind: 'nuoc', known: false, state: 'full', hidden: 0 };
+    gs[Math.floor(rng() * 3)] = { kind: 'nuoc', known: false, state: 'full', hidden: 0 };
   }
   state.glasses = gs;
-  state.leftover = null;
   state.picked = -1; state.guestPick = -1; state.forced = -1;
   state.changes = 0; state.targeting = null; state.flip = null;
   state.phase = 'offer'; state.pt = 0;
@@ -662,11 +674,11 @@ function abvLabel(g) {
 // ---- A match ---------------------------------------------------------------------------------------
 function startMatch() {
   state.pInt = 0; state.gInt = 0; state.pBurn = 0; state.gBurn = 0; state.liver = 0;
-  state.leftover = null; state.roundNo = 1; state.overkill = false;
+  state.roundNo = 1; state.overkill = false;
   state.rule = 'none'; state.ruleDrinks = 0;
   state.hand = []; state.deck = []; refillDeck();
   drawCards(handFor(state.night));
-  pourRound(false);
+  pourRound();
   state.log = 'Đêm ' + state.night + ' · ván ' + state.match + '. Trần của khách: ' + gMax() + '.';
   events.push({ e: 'match', night: state.night, match: state.match, gMax: gMax(), pMax: pMax() });
 }
@@ -692,7 +704,7 @@ function playCard(i) {
   if (c.target) { state.targeting = { id, i }; state.log = c.name + ' — chọn một ly (1 / 2 / 3).'; SFX.card(); return; }
   state.hand.splice(i, 1); SFX.card();
   if (id === 'both') { state.bothHands = true; pop('Hai Tay: khách uống cả ly thừa', C.amberPale); }
-  if (id === 'repour') { const keep = state.hand.slice(); pourRound(false); state.hand = keep; pop('Rót Lại: ba ly mới, nhìn rồi chốt lại', C.amberPale); }
+  if (id === 'repour') { const keep = state.hand.slice(); pourRound(); state.hand = keep; pop('Rót Lại: ba ly mới, nhìn rồi chốt lại', C.amberPale); }
   if (id === 'liver') { state.liver = t >= 3 ? tune.liverCutT3 : tune.liverCutT1; pop('Gan: mỗi ly bớt ' + state.liver + ' say', C.amberPale); }
 }
 function applyTarget(slot) {
@@ -758,12 +770,11 @@ function doDrink() {
     if (DRINKS[g.kind].burn) state.gBurn += DRINKS[g.kind].burn * scale();
     state.ruleDrinks++;
   }
-  // the leftover, and Hai Tay / Khát
+  // the glass nobody picked: Hai Tay and Khát push it onto the guest, otherwise it is cleared away
   const rest = state.glasses.filter(g => g.state === 'full');
   if (rest.length === 1) {
     if (state.bothHands) { gGain += abvOf(rest[0]); rest[0].state = 'drunkG'; rest[0].known = true; state.ruleDrinks++; }
     else if (ruleIs('thirst')) { gGain += Math.round(abvOf(rest[0]) * tune.thirstyCut); rest[0].state = 'drunkG'; rest[0].known = true; state.ruleDrinks++; }
-    else state.leftover = { kind: rest[0].kind, known: true, state: 'full', hidden: rest[0].hidden };
   }
   state.bothHands = false; state.skipDrink = false;
   // burn from last round, then the liver cut
@@ -781,7 +792,7 @@ function resolveRound() {
   if (pOver && gOver) {
     state.coins += tune.coinDraw;
     pop('Hòa — cả hai cùng gục. +' + tune.coinDraw + ' xu', C.paper);
-    state.pInt = 0; state.gInt = 0; state.leftover = null;
+    state.pInt = 0; state.gInt = 0;
     SFX.coin();
   } else if (gOver) {
     const over = state.gInt - gMax();
@@ -803,6 +814,7 @@ function resolveRound() {
       scene = 'over'; return;
     }
     pop('Bạn gục — mất một nến. Rửa mặt, đánh lại.', C.redPale);
+    hint('candle', 'Mất một nến. Hết nến là hết lượt chơi, bắt đầu lại từ đêm một — không có save.');
     state.phase = 'matchend'; state.pt = 0; state.lostMatch = true; return;
   }
   // nobody is down: another round
@@ -810,7 +822,7 @@ function resolveRound() {
   if (state.ruleDrinks >= tune.ruleEvery) rollRule();
   let n = tune.drawPerRound; if (ruleIs('quiet')) n = Math.max(0, n - 1);
   drawCards(n);
-  pourRound(true);
+  pourRound();
 }
 function afterMatch() {
   if (state.lostMatch) { state.lostMatch = false; startMatch(); return; }
@@ -839,7 +851,26 @@ function reset() {
 function playUpdate(dt) {
   state.t += dt; state.pt += dt;
   state.margin = pMax() - state.pInt;
+  if (state.hintT > 0) state.hintT -= dt;
   for (let i = state.pops.length - 1; i >= 0; i--) { state.pops[i].t -= dt; if (state.pops[i].t <= 0) state.pops.splice(i, 1); }
+
+  // the table teaches itself, one thing at a time, the first time each one matters
+  if (state.phase === 'offer' || state.phase === 'choose') {
+    if (state.roundNo === 1 && state.match === 1 && state.night === 1)
+      hint('start', 'Ba ly rượu. Bạn chọn một, khách chọn một trong hai ly còn lại, cả hai cùng uống. Ai chạm trần say trước thì gục.');
+    else if (state.hand.some(id => !canPlay(id)))
+      hint('thresh', 'Bài xám vì bạn chưa đủ say. Đánh bài không tốn xu và KHÔNG hạ say — muốn mạnh thì phải tự uống thêm.');
+    else if (state.seen.thresh && state.hand.some(id => canPlay(id)))
+      hint('unlock', 'Một lá vừa hết xám — vì bạn đã uống đủ. Đó là cả trò chơi: càng gần gục càng đánh bẩn được.');
+    else if (state.rule !== 'none')
+      hint('rule', 'Khách vừa ra luật, và nó đổi luật sau mỗi 3 ly nó uống. Bấm T để trả xu bắt nó đổi luật khác.');
+    else if (state.pInt >= pMax() * 0.72)
+      hint('danger', 'Bạn sắp chạm trần. Bấm C để hít thở — hạ say ngay, nhưng cắt vĩnh viễn một phần trần của bạn.');
+    else if (state.coins >= tune.ruleCost)
+      hint('coins', 'Xu đủ rồi: R tráo ba ly khác, T bắt khách đổi luật, C hít thở. Thắng ván và bỏ bài thừa thì được xu.');
+    else if (state.glasses.some(g => g.known && g.state === 'full'))
+      hint('known', 'Ly ngửa mặt là ly bạn đã lật ra bằng lá Dò — chỉ bạn biết nó, khách thì không.');
+  }
 
   if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
   if (pressed('Tab')) state.showRules = !state.showRules;
@@ -877,8 +908,8 @@ function playUpdate(dt) {
       const c = changeCost();
       if (state.coins >= c) {
         state.coins -= c;
-        const keep = state.leftover, hand = state.hand.slice(), n = state.changes + 1;
-        pourRound(!!keep);
+        const hand = state.hand.slice(), n = state.changes + 1;
+        pourRound();
         state.hand = hand; state.changes = n;
         pop(c ? 'Tráo ly −' + c + ' xu' : 'Tráo ly (miễn phí)', C.amberPale);
       } else pop('Không đủ xu để tráo.', C.redPale);
@@ -1042,7 +1073,7 @@ function playDraw() {
         text('?', gx, GLASS_Y + 40, 24, C.paperDim);
       }
       if (g.known && ph !== 'offer' && !drunk) {
-        text('ly thừa — bạn biết nó', gx, GLASS_Y - 162, 14, C.amber);
+        text('đã lật — bạn biết nó', gx, GLASS_Y - 162, 14, C.amber);
       }
     }
     // the number key under each glass, so the keyboard is never a second class
@@ -1115,9 +1146,19 @@ function playDraw() {
   for (let i = 0; i < state.hand.length; i++) drawCard(boxes[i], state.hand[i], i, canPlay(state.hand[i]));
   if (!state.hand.length) text('Tay không còn lá nào.', 750, 620, 18, C.paperDim);
 
-  // ---- the line that says what is happening, and the pops
-  panel(330, 466, 620, 40, 'rgba(10,7,5,0.72)', 'rgba(224,162,67,0.18)');
-  text(state.log, 640, 486, 18, C.paper);
+  // ---- what to do now, then what just happened
+  panel(290, 458, 700, 58, 'rgba(10,7,5,0.78)', 'rgba(224,162,67,0.22)');
+  text(prompt(), 640, 477, 18, C.amberPale);
+  text(state.log, 640, 500, 14, C.paperDim);
+
+  // ---- the one-line lesson, each only the first time it matters
+  if (state.hintT > 0) {
+    ctx.save();
+    ctx.globalAlpha = clamp(state.hintT * 1.4, 0, 1) * clamp((tune.hintTime - state.hintT) * 4, 0, 1);
+    panel(210, 146, 860, 50, 'rgba(24,17,12,0.94)', C.amber);
+    wrapText(state.hintText, 640, 164, 16, C.paper, 820, 20, 2);
+    ctx.restore();
+  }
   state.pops.forEach((p, i) => {
     const k = p.t / tune.popTime;
     ctx.save(); ctx.globalAlpha = clamp(k * 1.6, 0, 1);
@@ -1153,23 +1194,25 @@ function playDraw() {
     text('LUẬT BÀN NÀY', 640, 100, 32, C.amberPale);
     const lines = [
       'Ba ly mỗi ván. Bạn chọn một, khách chọn một trong hai ly còn lại, cả hai cùng uống.',
-      'Chạm đúng trần cũng là gục. Cả hai cùng gục là hòa, cả hai về 0.',
-      'Ly nào không ai uống thì ở lại bàn sang ván sau — và chỉ bạn biết nó là gì.',
-      'Bài không tốn gì để đánh, nhưng phải đủ say mới đánh được, và đánh xong không hạ say.',
+      'Chạm đúng trần cũng là gục. Cả hai cùng gục là hòa: cả hai về 0 và đánh tiếp.',
+      'Bài không tốn xu, nhưng phải đủ say mới đánh được, và đánh xong KHÔNG hạ say.',
       'Khách đổi luật sau mỗi ' + tune.ruleEvery + ' ly nó uống. Trả ' + tune.ruleCost + ' xu để bắt nó đổi luật khác.',
       'Hít thở hạ say ngay, nhưng trần của bạn mất vĩnh viễn một phần cho tới hết lượt chơi.',
       'Thắng mà đẩy khách vượt trần ' + (tune.overkillMargin * scale()) + ' trở lên là Dập: thêm ' + tune.coinOverkill + ' xu.',
-      'Thua một ván là mất một nến. Hết nến là hết lượt chơi.',
+      'Thua một ván là mất một nến. Hết nến là hết lượt chơi, bắt đầu lại từ đêm một.',
     ];
-    lines.forEach((l, i) => text(l, 640, 150 + i * 32, 17, C.paper));
-    text('MƯỜI HAI LY', 640, 430, 24, C.amberPale);
+    lines.forEach((l, i) => text(l, 640, 146 + i * 28, 16, C.paper));
+    panel(210, 344, 860, 40, 'rgba(10,7,5,0.7)', 'rgba(224,162,67,0.2)');
+    text('1 2 3 chọn ly · A S D F đánh bài · R tráo ly · T đổi luật · C hít thở · Space chốt · P tạm dừng',
+      640, 364, 15, C.amberPale);
+    text('MƯỜI HAI LY', 640, 414, 22, C.amberPale);
     DRINK_IDS.forEach((k, i) => {
-      const cx = 220 + (i % 4) * 230, cy = 470 + Math.floor(i / 4) * 44;
+      const cx = 220 + (i % 4) * 230, cy = 452 + Math.floor(i / 4) * 44;
       const d = DRINKS[k];
       ctx.fillStyle = d.tint; ctx.beginPath(); ctx.arc(cx - 110, cy, 7, 0, 7); ctx.fill();
       ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
-      text(d.name, cx - 95, cy, 16, C.paper, 'left');
-      text(d.mirror ? '= say của khách' : d.secret ? 'ẩn' : (d.abv > 0 ? '+' : '') + d.abv, cx + 100, cy, 16, C.amberPale, 'right');
+      text(d.name, cx - 95, cy, 15, C.paper, 'left');
+      text(d.mirror ? '= say khách' : d.secret ? 'ẩn' : (d.abv > 0 ? '+' : '') + d.abv, cx + 102, cy, 14, C.amberPale, 'right');
     });
     text('Tab hoặc bấm chuột để đóng', 640, 636, 17, C.amber);
   }
