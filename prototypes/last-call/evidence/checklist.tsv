@@ -3,13 +3,18 @@ L2	pass	evidence/look-choose.png	Inscryption: bàn tối một đèn, đối th�
 L3	pass	index.html W 1280 H 720 static	2D, camera cố định nhìn thẳng xuống bàn, khung không bao giờ dời; chỉ nghiêng rất nhẹ khi sắp chạm trần.
 F1	pass	evidence/look-choose.png	Ba ly mỗi ván, bạn chọn một, khách chọn một trong hai còn lại, cả hai uống cùng lúc. Chạm đúng trần tính là gục (pInt >= pMax). Cả hai cùng gục là hòa. KHÁC BRIEF: hòa thì cả hai về 0 và đánh tiếp, chứ không đánh lại đúng ván đó.
 F2	pass	evidence/look-late.png	Một thanh duy nhất vừa là trần vừa là điều kiện đánh bài. Ở 5 say chỉ Sấp Ngửa (ngưỡng 1) sáng; ở 13 say cả ba lá sáng. Đánh bài không hạ say một điểm nào.
-F3	pass	index.html 7 cards tierStep 12	Bảy lá: Đập Ly, Sấp Ngửa, Dò, Hai Tay, Rót Lại, Gan, Ép Ly. Cả bảy đều lên ngưỡng 12 mỗi đêm nên có 4 bậc giá. KHÁC BRIEF: chỉ 4 trong 7 lá đổi tác dụng theo bậc (Đập Ly rút thêm bài, Dò lật 2 ly, Gan cắt 2, Sấp Ngửa quay chậm lại); Hai Tay, Rót Lại và Ép Ly chỉ lên ngưỡng.
+F3	pass	index.html 8 cards tierStep 12	Tám lá: Đập Ly, Sấp Ngửa, Dò, Hai Tay, Rót Lại, Gan, Ép Ly, Hít Thở. Cả tám lên ngưỡng 12 mỗi đêm nên có 4 bậc giá. KHÁC BRIEF: chỉ 4 trong 8 lá đổi tác dụng theo bậc; Hai Tay, Rót Lại, Ép Ly và Hít Thở chỉ lên ngưỡng.
 F4	pass	evidence/figures.png	Mười hai loại rượu, mỗi loại một bóng dáng riêng vẽ tay: Gạo +1, Nếp +2, Thuốc +3, Đế +5, Nhạt 0, Ngâm +7, Mơ +1, Đục (ẩn), Ly Của Khách (= say hiện tại của khách), Cay +4, Cồn +9, Nước Lọc −3.
 F5	pass	evidence/look-late.png	Luật Tay Nặng đã tự lên sau khi khách uống 3 ly — thấy trên bảng luật, và ly thừa Rượu Thuốc hiện +4 thay vì +3 đúng như luật nói. Chín luật, Mù Mờ và Tận Thế mở từ đêm 2 và đêm 3.
 F6	pass	evidence/look-late.png	Ảnh này ở ĐÊM 1/4, Ván 2/3, một chấm thắng. Trần khách đã lên 12 ở ván 2 đúng bảng 6/12/18. Ba ô nến đều tắt vì candleStart 0.
-F7	pass	evidence/look-late.png	Xu 22 sau một ván thắng cộng bỏ bài thừa, từ 6 lúc bắt đầu. Tráo ly lần đầu miễn phí, Đổi luật 10, Hít thở 12 — giá in ngay trên nút.
-F8	pass	evidence/look-breath.png	Hít thở đã bấm: báo "−8 say, nhưng trần mất 3 cả lượt chơi" và góc túi hiện "trần −3" vĩnh viễn. Dập cộng 6 xu khi khách vượt trần từ 10 trở lên (overkillMargin nhân hệ số đêm) — có trong code, chưa bắt được ảnh.
-F9	pass	evidence/look-late.png	Mọi nút có phím in kèm ([R] [T] [C]), mỗi ly có đĩa số 1/2/3 dưới chân, mỗi lá bài có [A]/[S]/[D]. Vùng bấm chuột dùng chung toạ độ với phần vẽ. CHƯA KIỂM: phần nhấc theo con trỏ không chạy được trong ảnh chụp headless vì không có chuột.
+F7	pass	evidence/iteration-4-play.png	Xu kiếm từ thắng, hòa và bỏ bài thừa. Chỉ còn hai nút tiêu xu: Tráo ly (lần đầu mỗi ván miễn phí, rồi 3/6/12) và Đổi luật (10, gấp đôi mỗi lần trong cùng trận). Sau khi úp ly cả hai nút ghi "(đã úp ly)" và không bấm được.
+F8	pass	evidence/iteration-4-breath.png	Dập cộng 6 xu khi khách vượt trần từ 10 trở lên (overkillMargin nhân hệ số đêm) — có trong code, chưa bắt được ảnh. Hít Thở vẫn hạ say ngay và vẫn cắt vĩnh viễn 3 trần của bạn, nhưng nay qua lá bài chứ không mua bằng xu.
+F9	pass	index.html pointerdown 5 vùng bấm	Mọi nút có phím in kèm ([R] [T]), mỗi ly có đĩa số 1/2/3 dưới chân, mỗi lá bài có [A]…[K], và dấu ? mở được bằng chuột hoặc bằng chính phím của nút sau khi đã úp ly. Vùng bấm chuột dùng chung toạ độ với phần vẽ. CHƯA KIỂM: phần nhấc theo con trỏ không chạy được trong ảnh chụp headless vì không có chuột.
+F10	pass	evidence/iteration-4-play.png	Không có màn hướng dẫn. Dòng nhắc mỗi bước hiện 3 lần rồi ngừng hẳn (promptShows 3), 9 lời nhắc một-lần-duy-nhất, bảng luật đầy đủ ở Tab. Mọi lời nhắc chỉ nói luật là gì, không nói nên chơi thế nào.
+F11	pass	evidence/iteration-2-review.png	Bảng VÁN NÀY CÓ ở trên trái đọc được cả sau khi úp và xáo, xếp theo thứ tự cố định của DRINK_IDS chứ không theo vị trí ly, nên không hé lộ ly nào ở đâu.
+F12	pass	evidence/iteration-3-discard.png	Mở trận 1 lá (handStart 1), mỗi ván rút thêm 1 và lá đó luôn vào tay. Vượt trần thì game dừng ở phase discard: bài viền đỏ, mỗi lá ghi "bỏ [A] +2", bỏ đủ mới sang ván sau. Không lá nào bị âm thầm đổi thành xu.
+F13	pass	evidence/iteration-4-breath.png	Hít Thở hiện trên tay như lá bài thứ tám với huy hiệu ngưỡng 8 và mô tả "Hạ 8 say ngay. Trần của bạn mất vĩnh viễn 3." Cột phải không còn nút Hít thở nào.
+F14	pass	evidence/iteration-4-help.png	Chỉ còn hai nút, cả hai ghi "(đã úp ly)" và tắt khi ly đã úp. Dấu ? ở góc mỗi nút mở bảng ĐỔI LUẬT [T] / TRÁO LY [R] nói tác dụng, giá, mức tăng giá và giới hạn "chỉ làm được trước khi úp ly".
 S1	pass	evidence/look-choose.png	Ván ba ly úp sấp: hai ly úp, một ly thừa ngửa, chọn bằng 1/2/3 hoặc bấm chuột.
 S2	pass	evidence/look-late.png	Độ say vừa là trần vừa là điều kiện bài — 13/15 thì cả ba lá sáng.
 S3	pass	evidence/look-choose.png	Bài gate bằng độ say, lá chưa đủ ghi rõ "thiếu 1 say" và "thiếu 5 say".
@@ -19,6 +24,11 @@ S6	pass	evidence/look-late.png	Xu 22, nút Tráo ly ghi miễn phí cho lần đ
 S7	pass	index.html pointerdown 3 vùng bấm	Chuột làm được mọi việc bàn phím làm: ly, bài, ba nút, bấm bàn để chốt, bấm để sang ván. Phần hover chưa chạy được trong ảnh headless.
 S8	pass	evidence/look-late.png	Luật của khách đổi theo lượt — Tay Nặng đã lên sau 3 ly khách uống.
 S9	pass	evidence/look-breath.png	Hít thở hạ 8 say và cắt vĩnh viễn 3 trần; "trần −3" hiện ở góc túi.
+S10	pass	evidence/iteration-4-play.png	Dạy trong lúc chơi, không có màn hướng dẫn, mọi dòng nhắc tự tắt.
+S11	pass	evidence/iteration-2-review.png	Xem lại ba loại rượu sau khi xáo, không xem được vị trí.
+S12	pass	evidence/iteration-3-discard.png	Tay bài lớn dần, người chơi tự chọn lá để bỏ.
+S13	pass	evidence/iteration-4-play.png	Hai nút ghi "(đã úp ly)" và tắt hẳn ngay khi ly úp xuống.
+S14	pass	evidence/iteration-4-help.png	Dấu ? trên nút mở bảng giải thích riêng cho nút đó.
 M1	pass	evidence/title.png	Màn hình mở ra tối, một bóng đèn thả thấp, ba ly trên bàn. Không có menu nào trước khi chơi.
 M2	missing	index.html 3 numbered discs	Không có chữ dạy, và con trỏ đi qua ly nào thì ly đó nhấc lên 12px — hai phần này có. KHÔNG CÓ phần ba ly nhấp nháy theo thứ tự 1 2 3; thay vào đó mỗi ly có một đĩa số cố định dưới chân, luôn hiện.
 M3	pass	evidence/look-reach.png	Bấm ly 2 và tay bạn vào khung từ mép dưới, với tới ly.

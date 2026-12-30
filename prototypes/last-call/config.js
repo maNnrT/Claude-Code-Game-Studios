@@ -48,6 +48,7 @@ window.CONFIG = {
   thrBoth: { value: 8, min: 0, max: 40, step: 1 },    // Hai Tay
   thrRepour: { value: 3, min: 0, max: 40, step: 1 },  // Rót Lại
   thrLiver: { value: 6, min: 0, max: 40, step: 1 },   // Gan
+  thrBreath: { value: 8, min: 0, max: 60, step: 1 },   // Hít Thở
   thrForce: { value: 10, min: 0, max: 40, step: 1 },  // Ép Ly
   tierStep: { value: 12, min: 0, max: 30, step: 1 },  // mỗi bậc nâng cấp cộng vào ngưỡng
 
@@ -65,7 +66,7 @@ window.CONFIG = {
   changeBase: { value: 3, min: 1, max: 20, step: 1 },  // tráo ly lần 2 (lần 1 miễn phí)
   changeMult: { value: 2, min: 1, max: 4, step: 1 },   // mỗi lần tráo sau nhân lên
   ruleCost: { value: 10, min: 0, max: 60, step: 1 },   // đổi luật của khách
-  coolCost: { value: 12, min: 0, max: 60, step: 1 },   // hít thở
+  ruleMult: { value: 2, min: 1, max: 4, step: 1 },     // mỗi lần đổi luật sau nhân lên
 
   // ---- Hít thở: hạ say ngay, nhưng giảm trần vĩnh viễn (nhân với hệ số đêm) -----------
   coolDrop: { value: 8, min: 1, max: 40, step: 1 },
