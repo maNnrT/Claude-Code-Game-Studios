@@ -48,6 +48,29 @@ window.CONFIG = {
   thrBoth: { value: 8, min: 0, max: 40, step: 1 },    // Hai Tay
   thrLiver: { value: 6, min: 0, max: 40, step: 1 },   // Gan
   thrBreath: { value: 8, min: 0, max: 60, step: 1 },   // Hít Thở
+  thrStrong: { value: 4, min: 0, max: 40, step: 1 },   // Pha Đậm
+
+  // Mỗi lá lên bậc thì khá hơn về phía người chơi. Bậc = đêm + số bậc đã mua, tối đa 4.
+  coinOddsT1: { value: 0.5, min: 0, max: 1, step: 0.01 },  // Sấp Ngửa: phần vòng xu ra Nước
+  coinOddsT2: { value: 0.62, min: 0, max: 1, step: 0.01 },
+  coinOddsT3: { value: 0.75, min: 0, max: 1, step: 0.01 },
+  coinOddsT4: { value: 0.88, min: 0, max: 1, step: 0.01 },
+  bothMulT1: { value: 1, min: 1, max: 5, step: 0.5 },      // Hai Tay: ly thừa tính gấp mấy với khách
+  bothMulT2: { value: 1.5, min: 1, max: 5, step: 0.5 },
+  bothMulT3: { value: 2, min: 1, max: 5, step: 0.5 },
+  bothMulT4: { value: 3, min: 1, max: 5, step: 0.5 },
+  forceAddT1: { value: 0, min: 0, max: 10, step: 1 },      // Ép Ly: ly bị ép cộng thêm bao nhiêu với khách
+  forceAddT2: { value: 2, min: 0, max: 10, step: 1 },
+  forceAddT3: { value: 3, min: 0, max: 10, step: 1 },
+  forceAddT4: { value: 5, min: 0, max: 10, step: 1 },
+  breathLossT1: { value: 1, min: 0, max: 1, step: 0.1 },   // Hít Thở: còn mất bao nhiêu phần trần
+  breathLossT2: { value: 0.6, min: 0, max: 1, step: 0.1 },
+  breathLossT3: { value: 0.3, min: 0, max: 1, step: 0.1 },
+  breathLossT4: { value: 0, min: 0, max: 1, step: 0.1 },
+  strongMulT1: { value: 2, min: 1, max: 6, step: 1 },      // Pha Đậm: nhân mấy độ ly chỉ định
+  strongMulT2: { value: 3, min: 1, max: 6, step: 1 },
+  strongMulT3: { value: 4, min: 1, max: 6, step: 1 },
+  strongMulT4: { value: 4, min: 1, max: 6, step: 1 },
   thrForce: { value: 10, min: 0, max: 40, step: 1 },  // Ép Ly
   tierStep: { value: 12, min: 0, max: 30, step: 1 },  // mỗi bậc nâng cấp cộng vào ngưỡng
 
@@ -61,6 +84,7 @@ window.CONFIG = {
   coinDraw: { value: 3, min: 0, max: 20, step: 1 },
   coinOverkill: { value: 6, min: 0, max: 30, step: 1 },
   coinDiscard: { value: 2, min: 0, max: 10, step: 1 }, // bỏ một lá bài thừa
+  coinAccept: { value: 2, min: 0, max: 20, step: 1 },  // nhận một mẻ ba ly thì được bấy nhiêu xu
   coinStart: { value: 6, min: 0, max: 50, step: 1 },
   changeBase: { value: 3, min: 1, max: 20, step: 1 },  // tráo ly lần 2 (lần 1 miễn phí)
   changeMult: { value: 2, min: 1, max: 4, step: 1 },   // mỗi lần tráo sau nhân lên

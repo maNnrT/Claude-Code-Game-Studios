@@ -24,6 +24,7 @@ After play: *"các luật nên xuất hiện ngẫu nhiên, nhưng người chơ
 After play: *"rót nhầm có vẻ nhẹ quá, 1 ly là nước lọc thì cũng phải có rủi ro, đẩy rủi ro lên đi"* · *"không cho lá rót lại nhé… người chơi phải sống với kết quả đó"* · *"có bug đang im lặng mà vẫn rút bài được"*
 
 After play: *"mặc định khi bắt đầu 1 ván mới thì chỉ có lá bài dò thôi nhé, để tránh ngẫu nhiên nhận được các lá bài mạnh"* · *"cho phép tôi xem bể các lá bài đã mở khóa… giữa các ván thì có thể mở khóa các lá bài mới / nhận các nâng cấp cho lá bài sẵn có phải dùng xu để mở khóa"* · *"tôi bổ sung thêm yếu tố ngẫu nhiên, và khi nâng cấp lá bài thì yêu cầu độ say cũng phải cao hơn"* · *"trước khi mở khóa hay nâng cấp thì phải cho biết đầy đủ công dụng và yêu cầu độ say của nó"*
+- **After play:** *"thêm bậc cho 4 lá kia đi, và khi nâng bậc thì tỉ lệ thành công sẽ tăng lên hoặc giảm đi theo hướng có lợi cho người chơi, thêm 1 lá nâng độ say cho ly rượu chỉ định, với các bậc là nhân 2, nhân 3 và nhân 4"* · *"khi chấp nhận 1 mẻ 3 ly rượu mới thì cộng xu, để tránh quá ít xu cho việc mở khóa và nâng cấp bài"*
 
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
@@ -83,6 +84,10 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Giữa hai trận khách chỉ đẩy qua quầy 3 lá ngẫu nhiên: mở khóa lá mới (10 xu, mỗi lá sau +6) hoặc nâng bậc lá đang có (12 xu, mỗi bậc sau +10, tối đa 3 bậc). Lá không nằm trong ba lá đó thì tối nay không mua được
 - [x] Mỗi ô trong bể bài nói đủ trước khi bạn trả tiền: công dụng của lá, ngưỡng say của nó, và với một lần nâng bậc thì cả công dụng mới lẫn ngưỡng mới
 - [x] Chỉ bán bậc nào thực sự đổi tác dụng của lá: nâng Dò là nhảy thẳng lên bậc lật 2 ly, còn lá nào không đổi gì theo bậc thì ghi "lá này không lên bậc được" và không bán
+- [x] Lá thứ tám, **Pha Đậm**: nhân độ một ly chỉ định — bậc 1 nhân 2, bậc 2 nhân 3, bậc 3 nhân 4. Âm cũng nhân, nên pha nhầm ly Nước là tự hại
+- [x] Cả tám lá đều có bậc, và bậc nào cũng nghiêng về phía người chơi: Sấp Ngửa ra Nước 50 → 62 → 75 → 88%, Hai Tay tính ly thừa gấp 1 → 1,5 → 2 → 3, Ép Ly cộng thêm 0 → 2 → 3 → 5 vào ly bị ép, Hít Thở mất trần 3 → 2 → 1 → 0
+- [x] Vòng quay của đồng xu dài đúng bằng tỉ lệ ghi trên lá, và xu lật mặt đúng lúc nó ở cạnh — nhìn thế nào thì ra thế ấy
+- [x] Nhận một mẻ ba ly như khách rót thì được 2 xu; tráo ly tốn nhiều hơn thế, nên tráo là rút tiền khỏi quỹ mở bài
 - [x] Một bậc mua được tính y như một đêm: lá ăn theo tác dụng của đêm sau, nhưng **ngưỡng say của nó cũng lên theo đúng bằng ngần ấy** — nâng cấp mua thời gian, không mua sức mạnh miễn phí
 
 ## Your systems
@@ -108,6 +113,9 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - khách chỉ bán vài lá ngẫu nhiên mỗi lần nghỉ · in the slice
 - nâng bậc thì ngưỡng say của lá cũng lên theo · in the slice
 - nói đủ công dụng và ngưỡng trước khi mua · in the slice
+- lá Pha Đậm nhân độ một ly chỉ định · in the slice
+- bậc nào cũng nghiêng về phía người chơi · in the slice
+- nhận mẻ ly thì được xu · in the slice
 
 ## Keep
 

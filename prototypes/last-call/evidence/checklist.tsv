@@ -23,6 +23,10 @@ F19	pass	evidence/iteration-7-shop.png	Mỗi lần nghỉ rollOffer xáo lại v
 F20	pass	evidence/iteration-7-shop.png	Ô Dò ghi "NÂNG BẬC 3 · 12 xu / ngưỡng lên 24 say / Lật ngửa 2 ly cho riêng bạn" — công dụng mới và ngưỡng mới đều hiện trước khi trả tiền. cardThreshold dùng cardTier nên mỗi bậc cộng đúng tierStep vào ngưỡng, y như một đêm.
 F21	pass	evidence/iteration-7-shop.png	Mọi ô đều ghi công dụng và "ngưỡng N say", kể cả lá chưa mở khóa: Đập Ly ngưỡng 2, Sấp Ngửa 1, Hai Tay 8, Gan 6, Ép Ly 10, Hít Thở 8. Không mua lá nào mà không biết nó làm gì.
 F22	pass	index.html nextTier 4 tiers	nextTier tìm bậc gần nhất mà CARDS[id].desc đọc khác đi, nên nâng Dò nhảy từ bậc 1 lên thẳng bậc 3. Sấp Ngửa, Hai Tay, Ép Ly và Hít Thở không đổi tác dụng theo bậc nên canUpgrade trả false: không bao giờ lên quầy, ô ghi "lá này không lên bậc được".
+F23	pass	evidence/iteration-8-shop.png	Ô Pha Đậm [K], ngưỡng 4 say: "Một ly nhân 2 độ. Âm cũng nhân, nên coi chừng ly Nước." abvOf nhân g.mult sau khi đã nhân scale, nên một ly Nước −3 bị pha thành −6 và người uống nó nhẹ gánh thêm. Bậc 2/3 nhân 3 rồi nhân 4.
+F24	pass	evidence/iteration-8-shop.png	Bốn lá trước kia phẳng nay có bậc, và bậc nào cũng nghiêng về người chơi. Ô Sấp Ngửa ghi "Nước 50%" ở bậc 1; bảng tierOf cho 50/62/75/88. Hai Tay gấp 1/1,5/2/3. Ép Ly cộng 0/2/3/5. Hít Thở mất trần 3/2/1/0. Mỗi lá đều có ít nhất một bậc đọc khác đi nên nextTier không còn trả 0 cho lá nào.
+F25	pass	index.html coinFace 4 odds	Chạy coinFace qua 7 vòng xu, 200000 mẫu, cho mỗi mức: ra Nước đúng 50,0 / 62,0 / 75,0 / 88,0%. Tại 13 lần đổi mặt, độ dẹt lớn nhất của xu là 0,0009 — tức xu luôn ở đúng cạnh lúc đổi mặt, nên hình không bao giờ nói khác kết quả. Chưa chụp được màn xu quay: lá Sấp Ngửa phải mở khóa rồi rút trúng mới chơi được, script không canh nổi.
+F26	pass	evidence/iteration-8-play.png	Nhận một mẻ ly được 2 xu: xu từ 6 lúc mở game lên 10 sau hai lần nhận, và lên 18 ở màn nghỉ trận 1 (trước thay đổi này là 14). Tráo ly vẫn 3 xu rồi gấp đôi, nên tráo một lần là lỗ so với nhận.
 S1	pass	evidence/look-choose.png	Ván ba ly úp sấp: hai ly úp, một ly thừa ngửa, chọn bằng 1/2/3 hoặc bấm chuột.
 S2	pass	evidence/look-late.png	Độ say vừa là trần vừa là điều kiện bài — 13/15 thì cả ba lá sáng.
 S3	pass	evidence/look-choose.png	Bài gate bằng độ say, lá chưa đủ ghi rõ "thiếu 1 say" và "thiếu 5 say".
@@ -45,6 +49,9 @@ S19	pass	evidence/iteration-7-shop.png	Bể bài xem được mọi lúc, mua đ
 S20	pass	evidence/iteration-7-shop.png	Khách chỉ bán vài lá ngẫu nhiên mỗi lần nghỉ.
 S21	pass	evidence/iteration-7-upgrade.png	Nâng bậc thì ngưỡng say của lá cũng lên theo.
 S22	pass	evidence/iteration-7-shop.png	Nói đủ công dụng và ngưỡng trước khi mua.
+S23	pass	evidence/iteration-8-shop.png	Lá Pha Đậm nhân độ một ly chỉ định.
+S24	pass	evidence/iteration-8-shop.png	Bậc nào cũng nghiêng về phía người chơi.
+S25	pass	evidence/iteration-8-play.png	Nhận mẻ ly thì được xu.
 M1	pass	evidence/title.png	Màn hình mở ra tối, một bóng đèn thả thấp, ba ly trên bàn. Không có menu nào trước khi chơi.
 M2	missing	index.html 3 numbered discs	Không có chữ dạy, và con trỏ đi qua ly nào thì ly đó nhấc lên 12px — hai phần này có. KHÔNG CÓ phần ba ly nhấp nháy theo thứ tự 1 2 3; thay vào đó mỗi ly có một đĩa số cố định dưới chân, luôn hiện.
 M3	pass	evidence/look-reach.png	Bấm ly 2 và tay bạn vào khung từ mép dưới, với tới ly.
