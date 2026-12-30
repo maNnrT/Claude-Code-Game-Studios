@@ -30,7 +30,7 @@ const TITLE = 'Last Call (Ly Cuối)';
 const CONTROLS = [
   'Chuột: rê lên ly hoặc bài để xem, bấm để chọn',
   '1 / 2 / 3 chọn ly · A S D F đánh bài',
-  'R tráo ly · T đổi luật (chỉ trước khi úp ly)',
+  'R tráo ly (chỉ trước khi úp ly)',
   'Space chốt / sang ván · Tab xem luật · P tạm dừng · M tắt tiếng',
 ];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
@@ -183,7 +183,10 @@ const DRINKS = {
 const DRINK_IDS = Object.keys(DRINKS);
 function poolFor(night) {
   if (ruleIs('doom')) return ['nuoc', 'con'];
-  return DRINK_IDS.filter(k => DRINKS[k].from <= night);
+  const all = DRINK_IDS.filter(k => DRINKS[k].from <= night);
+  // A round with no rule pours only real drink: the 0 and the −3 are a rule's doing, or a card's.
+  if (!state || state.rule === 'none') return all.filter(k => DRINKS[k].abv === null || DRINKS[k].abv > 0);
+  return all;
 }
 
 // ---- Data: the seven cards ----------------------------------------------------------------
@@ -215,15 +218,15 @@ function cardThreshold(id) {
 
 // ---- Data: the guest's rules ---------------------------------------------------------------
 const RULES = {
-  none:   { name: 'Chưa ra luật', from: 1, desc: 'Khách còn đang nhìn bạn.' },
-  wrong:  { name: 'Rót Nhầm',     from: 1, desc: 'Luôn có đúng một ly là Nước Lọc.' },
-  heavy:  { name: 'Tay Nặng',     from: 1, desc: 'Mọi ly nặng thêm một bậc.' },
-  quiet:  { name: 'Im Lặng',      from: 1, desc: 'Bạn rút ít hơn một lá mỗi ván.' },
-  broke:  { name: 'Cạn Túi',      from: 2, desc: 'Tráo ly tốn gấp đôi.' },
-  fog:    { name: 'Mù Mờ',        from: 2, desc: 'Mọi ngưỡng bài cộng thêm 20 say.' },
-  thirst: { name: 'Khát',         from: 2, desc: 'Khách uống luôn ly thừa, nhưng chỉ vào một nửa.' },
-  sharp:  { name: 'Soi',          from: 3, desc: 'Khách nhìn được cả ba ly và luôn lấy ly nhẹ nhất.' },
-  doom:   { name: 'Tận Thế',      from: 3, desc: 'Trên bàn chỉ còn Nước Lọc và Cồn Chín Mươi.' },
+  none:   { name: 'Chưa ra luật', from: 1, desc: '' },
+  wrong:  { name: 'Rót Nhầm',     from: 1, desc: 'Một ly là Nước Lọc.' },
+  heavy:  { name: 'Tay Nặng',     from: 1, desc: 'Ly nào cũng nặng thêm một bậc.' },
+  quiet:  { name: 'Im Lặng',      from: 1, desc: 'Bạn không rút bài.' },
+  broke:  { name: 'Cạn Túi',      from: 2, desc: 'Tráo ly gấp đôi giá.' },
+  fog:    { name: 'Mù Mờ',        from: 2, desc: 'Ngưỡng bài +20.' },
+  thirst: { name: 'Khát',         from: 2, desc: 'Khách uống cả ly thừa, nửa độ.' },
+  sharp:  { name: 'Soi',          from: 3, desc: 'Khách thấy hết, lấy ly nhẹ nhất.' },
+  doom:   { name: 'Tận Thế',      from: 3, desc: 'Chỉ còn Nước Lọc và Cồn.' },
 };
 const RULE_IDS = Object.keys(RULES);
 function ruleIs(id) { return state && state.rule === id; }
@@ -240,7 +243,6 @@ const GLASS_X = [400, 640, 880], GLASS_Y = 352;
 const GLASS_BOX = GLASS_X.map(x => ({ x: x - 64, y: GLASS_Y - 178, w: 128, h: 196 }));
 const BTN = {
   change: { x: 1038, y: 250, w: 218, h: 56 },
-  rule:   { x: 1038, y: 320, w: 218, h: 56 },
 };
 // the little ? in a button's corner, its own hit box
 function helpBox(b) { return { x: b.x + b.w - 40, y: b.y + 2, w: 38, h: 34 }; }
@@ -579,11 +581,11 @@ function freshRun() {
     maxLoss: 0,
     pInt: 0, gInt: 0,
     pBurn: 0, gBurn: 0, liver: 0,
-    rule: 'none', ruleDrinks: 0,
+    rule: 'none', sinceRule: 0,
     glasses: [],
     hand: [], deck: [],
     phase: 'offer', pt: 0,
-    changes: 0, ruleBuys: 0, explain: null, picked: -1, guestPick: -1, forced: -1,
+    changes: 0, explain: null, picked: -1, guestPick: -1, forced: -1,
     targeting: null, flip: null,
     pops: [], log: 'Khách đã ngồi xuống. Ba ly đã rót.',
     seen: {}, hintText: '', hintT: 0,
@@ -661,9 +663,6 @@ function pourRound() {
   state.phase = 'offer'; state.pt = 0;
   SFX.pour();
 }
-function ruleCost() {
-  return Math.round(tune.ruleCost * Math.pow(tune.ruleMult, state.ruleBuys));
-}
 function changeCost() {
   if (state.changes === 0) return 0;
   let c = tune.changeBase * Math.pow(tune.changeMult, state.changes - 1);
@@ -692,10 +691,11 @@ function abvLabel(g) {
 // ---- A match ---------------------------------------------------------------------------------------
 function startMatch() {
   state.pInt = 0; state.gInt = 0; state.pBurn = 0; state.gBurn = 0; state.liver = 0;
-  state.roundNo = 1; state.overkill = false; state.ruleBuys = 0;
-  state.rule = 'none'; state.ruleDrinks = 0;
+  state.roundNo = 1; state.overkill = false;
+  state.rule = 'none'; state.sinceRule = 0;
   state.hand = []; state.deck = []; refillDeck();
   drawCards(tune.handStart);
+  advanceRule();
   pourRound();
   state.log = 'Đêm ' + state.night + ' · ván ' + state.match + '. Trần của khách: ' + gMax() + '.';
   events.push({ e: 'match', night: state.night, match: state.match, gMax: gMax(), pMax: pMax() });
@@ -704,11 +704,16 @@ function startNight() {
   state.match = 1; state.wins = 0;
   startMatch();
 }
-function rollRule() {
+// Which rule is random; WHEN is not. Every ruleEvery-th round the guest lays one down,
+// it governs that round alone, and the round after it the table is bare again.
+function rulesIn() { return Math.max(0, tune.ruleEvery - state.sinceRule); }
+function advanceRule() {
+  state.sinceRule++;
+  if (state.sinceRule < tune.ruleEvery) { state.rule = 'none'; return; }
+  state.sinceRule = 0;
   const pool = RULE_IDS.filter(r => r !== 'none' && RULES[r].from <= state.night && r !== state.rule);
   state.rule = pool[Math.floor(rng() * pool.length)];
-  state.ruleDrinks = 0;
-  pop('Luật mới: ' + RULES[state.rule].name, C.redPale);
+  pop('Luật ván này: ' + RULES[state.rule].name, C.redPale);
   SFX.flick();
 }
 
@@ -792,13 +797,12 @@ function doDrink() {
     const g = state.glasses[state.guestPick];
     gGain = abvOf(g); g.state = 'drunkG'; g.known = true;
     if (DRINKS[g.kind].burn) state.gBurn += DRINKS[g.kind].burn * scale();
-    state.ruleDrinks++;
   }
   // the glass nobody picked: Hai Tay and Khát push it onto the guest, otherwise it is cleared away
   const rest = state.glasses.filter(g => g.state === 'full');
   if (rest.length === 1) {
-    if (state.bothHands) { gGain += abvOf(rest[0]); rest[0].state = 'drunkG'; rest[0].known = true; state.ruleDrinks++; }
-    else if (ruleIs('thirst')) { gGain += Math.round(abvOf(rest[0]) * tune.thirstyCut); rest[0].state = 'drunkG'; rest[0].known = true; state.ruleDrinks++; }
+    if (state.bothHands) { gGain += abvOf(rest[0]); rest[0].state = 'drunkG'; rest[0].known = true; }
+    else if (ruleIs('thirst')) { gGain += Math.round(abvOf(rest[0]) * tune.thirstyCut); rest[0].state = 'drunkG'; rest[0].known = true; }
   }
   state.bothHands = false; state.skipDrink = false;
   // burn from last round, then the liver cut
@@ -843,7 +847,7 @@ function resolveRound() {
   }
   // nobody is down: another round
   state.roundNo++;
-  if (state.ruleDrinks >= tune.ruleEvery) rollRule();
+  advanceRule();
   let n = tune.drawPerRound; if (ruleIs('quiet')) n = Math.max(0, n - 1);
   drawCards(n);
   pourRound();
@@ -894,17 +898,17 @@ function playUpdate(dt) {
     if (state.roundNo === 1 && state.match === 1 && state.night === 1)
       hint('start', 'Ba ly rượu. Bạn chọn một, khách chọn một trong hai ly còn lại, cả hai cùng uống. Ai chạm trần say trước thì gục.');
     else if (state.hand.some(id => !canPlay(id)))
-      hint('thresh', 'Số trong khoanh tròn là ngưỡng say của lá bài: dưới ngưỡng thì không đánh được. Đánh bài không tốn xu và không hạ say.');
+      hint('thresh', 'Số khoanh tròn là ngưỡng say của lá bài. Đánh bài không hạ say.');
     else if (state.rule !== 'none')
-      hint('rule', 'Khách ra luật, và đổi luật sau mỗi ' + tune.ruleEvery + ' ly nó uống. Luật đang có hiệu lực ghi ở bảng trên trái.');
+      hint('rule', 'Cứ ' + tune.ruleEvery + ' ván khách ra một luật. Luật chỉ sống đúng ván này; bảng trên trái đếm ngược ván tới.');
     else if (state.pInt >= pMax() * 0.72)
-      hint('danger', 'Thanh say của bạn đã qua vạch đỏ. Chạm đúng trần cũng tính là gục.');
-    else if (state.coins >= tune.ruleCost)
-      hint('coins', 'Xu tiêu cho Tráo ly và Đổi luật, cả hai đều chỉ làm được trước khi úp ly. Dấu ? trên nút nói rõ từng cái.');
+      hint('danger', 'Qua vạch đỏ rồi. Chạm đúng trần cũng là gục.');
+    else if (state.coins >= tune.changeBase * 4)
+      hint('coins', 'Xu tiêu cho Tráo ly, chỉ trước khi úp ly.');
     else if (state.phase === 'choose')
-      hint('review', 'Bảng trên trái ghi ba loại rượu của ván này, nhưng không ghi ly nào ở vị trí nào.');
+      hint('review', 'Bảng trên trái ghi ba loại rượu của ván, không ghi ly nào ở đâu.');
     else if (state.glasses.some(g => g.known && g.state === 'full'))
-      hint('known', 'Ly ngửa mặt là ly đã bị lật ra. Khách không nhìn thấy nó.');
+      hint('known', 'Ly ngửa là ly đã lật. Khách không thấy nó.');
   }
 
   if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
@@ -927,16 +931,7 @@ function playUpdate(dt) {
     return;
   }
   if (clickBox(helpBox(BTN.change))) { state.explain = 'change'; return; }
-  if (clickBox(helpBox(BTN.rule))) { state.explain = 'rule'; return; }
-  if (ph === 'offer') {
-    if (pressed('KeyT') || clickBox(BTN.rule)) {
-      const c = ruleCost();
-      if (state.coins >= c) { state.coins -= c; state.ruleBuys++; rollRule(); }
-      else pop('Không đủ xu.', C.redPale);
-      return;
-    }
-  } else if (pressed('KeyT')) { state.explain = 'rule'; return; }
-  else if (pressed('KeyR')) { state.explain = 'change'; return; }
+  if (ph !== 'offer' && pressed('KeyR')) { state.explain = 'change'; return; }
 
   if (ph === 'discard') {
     hint('discard', 'Tay bài đầy. Lá rút vẫn vào tay, nhưng bạn phải tự bỏ bớt cho đúng trần — và mỗi lá bỏ đi trả bạn ' + tune.coinDiscard + ' xu.');
@@ -1155,8 +1150,14 @@ function playDraw() {
   bar(24, 24, 430, 22, state.gInt, gMax(), C.red, 'KHÁCH CUỐI', false);
   // ---- the rule banner, under the guest's bar so the lamp above the table stays clear
   panel(24, 86, 430, 52);
-  text(RULES[state.rule].name, 239, 104, 20, state.rule === 'none' ? C.paperDim : C.redPale);
-  text(RULES[state.rule].desc, 239, 125, 13, C.paperDim);
+  if (state.rule === 'none') {
+    const k = rulesIn();
+    text('Không luật', 239, 104, 20, C.paperDim);
+    text(k <= 1 ? 'Ván sau khách ra luật.' : 'Khách ra luật sau ' + k + ' ván.', 239, 125, 13, C.amber);
+  } else {
+    text(RULES[state.rule].name, 239, 104, 20, C.redPale);
+    text(RULES[state.rule].desc + '  ·  chỉ ván này', 239, 125, 13, C.paperDim);
+  }
   // ---- night and match, top right
   panel(832, 24, 424, 52);
   text('ĐÊM ' + state.night + ' / 4', 858, 42, 21, C.paper, 'left');
@@ -1179,7 +1180,6 @@ function playDraw() {
   const onOffer = state.phase === 'offer';
   const btnDefs = [
     [BTN.change, 'Tráo ly', 'R', onOffer, changeCost()],
-    [BTN.rule, 'Đổi luật', 'T', onOffer, ruleCost()],
   ];
   for (const [b, label, key, live, cost] of btnDefs) {
     const can = live && state.coins >= cost;
@@ -1258,15 +1258,10 @@ function playDraw() {
   if (state.explain) {
     ctx.fillStyle = 'rgba(8,5,3,0.72)'; ctx.fillRect(0, 0, W, H);
     panel(330, 244, 620, 222, 'rgba(24,17,12,0.97)', C.amber);
-    const e = state.explain === 'change'
-      ? ['TRÁO LY  [R]',
-         'Đổ cả ba ly đi và rót lại ba ly mới.',
-         'Lần đầu mỗi ván miễn phí, sau đó ' + tune.changeBase + ' xu, rồi gấp đôi mỗi lần.',
-         'Chỉ làm được trước khi úp ly. Khách ra luật Cạn Túi thì giá gấp đôi nữa.']
-      : ['ĐỔI LUẬT  [T]',
-         'Bắt khách bỏ luật đang ra và lấy một luật khác, ngẫu nhiên.',
-         'Giá ' + tune.ruleCost + ' xu, và mỗi lần sau trong cùng một trận lại gấp đôi.',
-         'Chỉ làm được trước khi úp ly. Luật mới có thể tệ hơn luật cũ.'];
+    const e = ['TRÁO LY  [R]',
+      'Đổ ba ly đi, rót ba ly mới.',
+      'Lần đầu mỗi ván miễn phí, rồi ' + tune.changeBase + ' xu và gấp đôi mỗi lần.',
+      'Chỉ trước khi úp ly. Luật Cạn Túi thì gấp đôi nữa.'];
     text(e[0], 640, 288, 26, C.amberPale);
     for (let i = 1; i < e.length; i++) text(e[i], 640, 332 + (i - 1) * 30, 17, C.paper);
     text('Bấm dấu ? trên nút, hoặc bấm phím của nút khi ly đã úp, để mở lại bảng này.', 640, 420, 14, C.paperDim);
@@ -1303,15 +1298,15 @@ function playDraw() {
       'Ba ly mỗi ván. Bạn chọn một, khách chọn một trong hai ly còn lại, cả hai cùng uống.',
       'Chạm đúng trần cũng là gục. Cả hai cùng gục là hòa: cả hai về 0 và đánh tiếp.',
       'Bài không tốn xu, nhưng phải đủ say mới đánh được, và đánh xong KHÔNG hạ say.',
-      'Khách đổi luật sau mỗi ' + tune.ruleEvery + ' ly nó uống.',
-      'Tráo ly và Đổi luật chỉ làm được trước khi úp ly; dấu ? trên mỗi nút nói rõ giá và tác dụng.',
-      'Mở trận 1 lá bài, mỗi ván rút thêm 1; vượt trần tay bài thì bạn tự chọn lá để bỏ.',
+'Cứ ' + tune.ruleEvery + ' ván khách ra một luật, ngẫu nhiên, và luật đó chỉ sống đúng ván ấy.',
+      'Tráo ly chỉ làm được trước khi úp ly. Dấu ? trên nút nói giá.',
+      'Mở trận 1 lá bài, mỗi ván rút thêm 1; quá trần tay bài thì bạn tự bỏ bớt.',
       'Thắng mà đẩy khách vượt trần ' + (tune.overkillMargin * scale()) + ' trở lên là Dập: thêm ' + tune.coinOverkill + ' xu.',
       'Thua một ván là mất một nến. Hết nến là hết lượt chơi, bắt đầu lại từ đêm một.',
     ];
     lines.forEach((l, i) => text(l, 640, 142 + i * 27, 16, C.paper));
     panel(210, 336, 860, 40, 'rgba(10,7,5,0.7)', 'rgba(224,162,67,0.2)');
-    text('1 2 3 chọn ly · A S D F đánh bài · R tráo ly · T đổi luật · Space chốt · Tab đóng · P tạm dừng',
+    text('1 2 3 chọn ly · A S D F đánh bài · R tráo ly · Space chốt · Tab đóng · P tạm dừng',
       640, 356, 15, C.amberPale);
     text('MƯỜI HAI LY', 640, 404, 22, C.amberPale);
     DRINK_IDS.forEach((k, i) => {

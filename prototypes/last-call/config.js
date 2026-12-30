@@ -65,8 +65,6 @@ window.CONFIG = {
   coinStart: { value: 6, min: 0, max: 50, step: 1 },
   changeBase: { value: 3, min: 1, max: 20, step: 1 },  // tráo ly lần 2 (lần 1 miễn phí)
   changeMult: { value: 2, min: 1, max: 4, step: 1 },   // mỗi lần tráo sau nhân lên
-  ruleCost: { value: 10, min: 0, max: 60, step: 1 },   // đổi luật của khách
-  ruleMult: { value: 2, min: 1, max: 4, step: 1 },     // mỗi lần đổi luật sau nhân lên
 
   // ---- Hít thở: hạ say ngay, nhưng giảm trần vĩnh viễn (nhân với hệ số đêm) -----------
   coolDrop: { value: 8, min: 1, max: 40, step: 1 },
@@ -78,7 +76,7 @@ window.CONFIG = {
   senseN2: { value: 0.15, min: 0, max: 1, step: 0.05 },
   senseN3: { value: 0.3, min: 0, max: 1, step: 0.05 },
   senseN4: { value: 0.45, min: 0, max: 1, step: 0.05 },
-  ruleEvery: { value: 3, min: 1, max: 9, step: 1 },     // khách đổi luật sau bấy nhiêu ly nó uống
+  ruleEvery: { value: 3, min: 1, max: 9, step: 1 },     // cứ bấy nhiêu ván khách ra một luật, sống đúng một ván
   brainFogAdd: { value: 20, min: 0, max: 60, step: 1 }, // Mù Mờ cộng vào mọi ngưỡng bài
   heavyHandAdd: { value: 1, min: 0, max: 6, step: 1 },  // Tay Nặng cộng vào mọi ABV (trước hệ số)
   thirstyCut: { value: 0.5, min: 0, max: 1, step: 0.1 },// Khát: ly thừa chỉ vào bấy nhiêu phần

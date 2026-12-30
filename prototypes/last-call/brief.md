@@ -19,6 +19,8 @@ After play: *"khi uống rượu thì không được lá bài mới hả"* → 
 
 After play: *"đổi luật và hít thở có vẻ mạnh quá, hãy nhớ vai trò rằng người chơi mới là kẻ bị thách thức chứ không phải kẻ đi thách thức"* · *"với các nút tráo ly, đổi luật thì thêm 1 dấu hỏi ở góc, click vào sẽ thấy nó có tác dụng gì"* · *"đừng đưa cách chơi, chiến thuật lên màn hình"*
 
+After play: *"các luật nên xuất hiện ngẫu nhiên, nhưng người chơi có thể biết khi nào luật xuất hiện chứ không xuất hiện khi tôi yêu cầu hay khi kích hoạt 1 nút bấm"* · *"rượu +0 hoặc -3 không nên tự xuất hiện ở những vòng không có luật"* · *"luật thì chỉ nên tồn tại 1 vòng"* · *"các đoạn hướng dẫn luật của game ngắn gọn hơn"*
+
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
 **Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
@@ -60,16 +62,17 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say
 - [x] 8 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm
 - [x] 12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**
-- [x] Luật của khách đổi sau mỗi 3 ly nó uống; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
+- [x] Cứ 3 ván khách ra một luật — ván nào thì biết trước, luật nào thì không — và luật chỉ sống đúng ván ấy; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
 - [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
-- [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật
+- [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly
 - [x] Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi
 - [x] Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút
 - [x] Dạy trong lúc chơi, và mọi hướng dẫn tự tắt: dòng nhắc việc mờ dần rồi ngừng hẳn sau ba lần, 9 lời nhắc một-lần-duy-nhất, bảng luật đầy đủ ở Tab lúc nào cũng mở được
 - [x] Bảng "ván này có": ba loại rượu của ván luôn đọc lại được kể cả sau khi đã úp và xáo, xếp theo thứ tự cố định của riêng nó nên không hé lộ ly nào ở vị trí nào
 - [x] Tay bài lớn dần trong trận: mở trận 1 lá, mỗi ván rút 1, vượt trần thì người chơi tự chọn lá để bỏ — không có lá nào bị âm thầm đổi thành xu
 - [x] Hít Thở là lá bài thứ tám, mở bằng ngưỡng say, không phải nút mua bằng xu
-- [x] Tráo ly và Đổi luật chỉ bấm được trước khi úp ly; Đổi luật gấp đôi giá mỗi lần trong cùng một trận; mỗi nút có dấu ? mở bảng giải thích riêng
+- [x] Tráo ly chỉ bấm được trước khi úp ly, và có dấu ? mở bảng giải thích; không nút nào gọi được luật ra
+- [x] Ván không có luật chỉ rót rượu thật: Rượu Nhạt (0) và Nước Lọc (−3) chỉ lên bàn khi có luật, hoặc do một lá bài
 
 ## Your systems
 - ván russian roulette 3 ly rượu · in the slice
@@ -86,6 +89,8 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - tay bài lớn dần, bỏ bài do người chơi chọn · in the slice
 - quyền can thiệp của người chơi bị đóng khung: hai nút chỉ dùng được trước khi úp ly · in the slice
 - dấu ? trên nút, mở bảng nói rõ nút làm gì và giá bao nhiêu · in the slice
+- luật đến đúng hẹn, nội dung ngẫu nhiên, sống một ván rồi tắt · in the slice
+- ly 0 và ly −3 chỉ xuất hiện khi có luật · in the slice
 
 ## Keep
 
@@ -101,6 +106,8 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - Thao tác chỉ làm được bằng bàn phím, hoặc chỉ làm được bằng chuột
 - Chữ dạy chiến thuật trên màn hình (kiểu "đẩy say lên cao thì dùng được bài mạnh") — màn hình chỉ nói luật là gì, không nói nên chơi thế nào
 - Công cụ cho phép người chơi gỡ ngược tình thế sau khi ly đã úp và tráo
+- Nút hay thao tác nào cho phép người chơi gọi luật ra: luật là việc của khách, người chơi chỉ được biết trước nó đến ván nào
+- Chữ dài dòng giải thích luật — mỗi luật một câu ngắn
 
 ## Out of scope
 - Nhiều nhân vật chơi được, mỗi người một bộ bài: grow it
