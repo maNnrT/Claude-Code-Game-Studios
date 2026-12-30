@@ -34,6 +34,7 @@ window.CONFIG = {
   guestN4M3: { value: 168, min: 20, max: 480, step: 1 },
 
   // ---- Bài trên tay -------------------------------------------------------------------
+  handStart: { value: 1, min: 0, max: 6, step: 1 }, // số bài được chia lúc mở trận
   handN1: { value: 3, min: 1, max: 6, step: 1 }, // số bài giữ được, mỗi đêm một con số
   handN2: { value: 3, min: 1, max: 6, step: 1 },
   handN3: { value: 4, min: 1, max: 6, step: 1 },

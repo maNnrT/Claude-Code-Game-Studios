@@ -242,11 +242,15 @@ const BTN = {
   cool:   { x: 1038, y: 360, w: 218, h: 52 },
 };
 const CARD_W = 116, CARD_H = 152, CARD_GAP = 14, CARD_Y = 548;
+const HAND_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'];
+const HAND_LETTERS = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'];
 function cardBoxes() {
   const n = state.hand.length; if (!n) return [];
-  const total = n * CARD_W + (n - 1) * CARD_GAP;
-  const x0 = 470 + (560 - total) / 2;
-  return state.hand.map((_, i) => ({ x: x0 + i * (CARD_W + CARD_GAP), y: CARD_Y, w: CARD_W, h: CARD_H }));
+  const avail = 600, gap = n > 4 ? 8 : CARD_GAP;
+  let w = CARD_W;
+  if (n * w + (n - 1) * gap > avail) w = Math.floor((avail - (n - 1) * gap) / n);
+  const total = n * w + (n - 1) * gap, x0 = 440 + (avail - total) / 2;
+  return state.hand.map((_, i) => ({ x: x0 + i * (w + gap), y: CARD_Y, w, h: CARD_H }));
 }
 
 // ---- Drawing helpers --------------------------------------------------------------------------
@@ -600,6 +604,7 @@ function prompt() {
   if (state.flip) return 'Bấm Space hoặc bấm vào đồng xu để dừng nó.';
   if (state.targeting) return CARDS[state.targeting.id].name + ' — chọn ly để dùng: 1 / 2 / 3, hoặc bấm vào ly.';
   switch (state.phase) {
+    case 'discard': return 'Tay quá ' + overHand() + ' lá — bỏ bớt: bấm vào lá, hoặc A / S / D / F. Mỗi lá bỏ được ' + tune.coinDiscard + ' xu.';
     case 'offer': return 'Nhìn kỹ ba ly, rồi bấm Space (hoặc bấm vào bàn) để úp xuống và xáo.';
     case 'shuffle': return 'Đang xáo…';
     case 'choose': return 'Chọn một ly để uống: bấm 1 / 2 / 3, hoặc bấm vào ly.';
@@ -616,15 +621,14 @@ function refillDeck() {
   state.deck = state.deck.concat(d);
 }
 function drawCards(n) {
-  let cash = 0;
   for (let i = 0; i < n; i++) {
     if (!state.deck.length) refillDeck();
-    const id = state.deck.shift();
-    if (state.hand.length >= handFor(state.night)) { cash += tune.coinDiscard; }
-    else state.hand.push(id);
+    state.hand.push(state.deck.shift());
   }
-  if (cash) { state.coins += cash; pop('+' + cash + ' xu (bỏ bài thừa)', C.amber); SFX.coin(); }
+  if (n > 0) SFX.card();
 }
+// Over the cap, the player throws cards away themselves and is paid for each.
+function overHand() { return state.hand.length - handFor(state.night); }
 
 // ---- Pouring ------------------------------------------------------------------------------------
 function pourOne(night) {
@@ -685,7 +689,7 @@ function startMatch() {
   state.roundNo = 1; state.overkill = false;
   state.rule = 'none'; state.ruleDrinks = 0;
   state.hand = []; state.deck = []; refillDeck();
-  drawCards(handFor(state.night));
+  drawCards(tune.handStart);
   pourRound();
   state.log = 'Đêm ' + state.night + ' · ván ' + state.match + '. Trần của khách: ' + gMax() + '.';
   events.push({ e: 'match', night: state.night, match: state.match, gMax: gMax(), pMax: pMax() });
@@ -832,6 +836,7 @@ function resolveRound() {
   let n = tune.drawPerRound; if (ruleIs('quiet')) n = Math.max(0, n - 1);
   drawCards(n);
   pourRound();
+  if (overHand() > 0) { state.phase = 'discard'; state.pt = 0; }
 }
 function afterMatch() {
   if (state.lostMatch) { state.lostMatch = false; startMatch(); return; }
@@ -924,6 +929,22 @@ function playUpdate(dt) {
     }
   }
 
+  if (ph === 'discard') {
+    hint('discard', 'Tay bài đầy. Lá rút vẫn vào tay, nhưng bạn phải tự bỏ bớt cho đúng trần — và mỗi lá bỏ đi trả bạn ' + tune.coinDiscard + ' xu.');
+    const boxes = cardBoxes();
+    for (let i = 0; i < state.hand.length; i++) {
+      if (pressed(HAND_KEYS[i]) || clickBox(boxes[i])) {
+        const id = state.hand.splice(i, 1)[0];
+        state.coins += tune.coinDiscard;
+        pop('Bỏ ' + CARDS[id].name + ' · +' + tune.coinDiscard + ' xu', C.amber);
+        SFX.coin();
+        if (overHand() <= 0) { state.phase = 'offer'; state.pt = 0; state.lastPhase = ''; }
+        return;
+      }
+    }
+    return;
+  }
+
   if (ph === 'offer') {
     if (pressed('KeyR') || clickBox(BTN.change)) {
       const c = changeCost();
@@ -954,7 +975,7 @@ function playUpdate(dt) {
 
   if (ph === 'choose') {
     const boxes = cardBoxes();
-    const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH'];
+    const keys = HAND_KEYS;
     for (let i = 0; i < state.hand.length; i++) {
       if (pressed(keys[i]) || clickBox(boxes[i])) { playCard(i); return; }
     }
@@ -1008,13 +1029,14 @@ function bar(x, y, w, h, v, max, col, label, right) {
   text(label, x + 14, y + 14, 19, C.paperDim, 'left');
   text(v + ' / ' + max, x + w - 14, y + 14, 19, f > 0.8 ? C.redPale : C.paper, 'right');
 }
-function drawCard(b, id, i, playable) {
+function drawCard(b, id, i, playable, tossing) {
   const hovered = inBox(b);
   const lift = hovered ? 16 : 0;
   ctx.save(); ctx.translate(0, -lift);
   rr(b.x, b.y, b.w, b.h, 8);
   ctx.fillStyle = playable ? '#2c2017' : '#171210'; ctx.fill();
-  ctx.strokeStyle = playable ? (hovered ? C.amberPale : C.amber) : 'rgba(150,140,120,0.35)';
+  ctx.strokeStyle = tossing ? (hovered ? C.redPale : C.red)
+    : playable ? (hovered ? C.amberPale : C.amber) : 'rgba(150,140,120,0.35)';
   ctx.lineWidth = hovered ? 3 : 2; ctx.stroke();
   const c = CARDS[id];
   // the name keeps clear of the badge: it is centred in the space left of it
@@ -1040,7 +1062,8 @@ function drawCard(b, id, i, playable) {
   // three lines at most, so nothing ever runs into the row below
   wrapText(c.desc(state.night), b.x + b.w / 2, b.y + 92, 12, playable ? C.paperDim : '#a79d8b', b.w - 16, 14, 3);
   // the bottom row is the key OR the shortfall, never both
-  if (playable) text('[' + ['A', 'S', 'D', 'F', 'G', 'H'][i] + ']', b.x + b.w / 2, b.y + b.h - 14, 15, C.amber);
+  if (tossing) text('bỏ [' + HAND_LETTERS[i] + '] +' + tune.coinDiscard, b.x + b.w / 2, b.y + b.h - 14, 13, C.redPale);
+  else if (playable) text('[' + HAND_LETTERS[i] + ']', b.x + b.w / 2, b.y + b.h - 14, 15, C.amber);
   else text('thiếu ' + (thr - state.pInt) + ' say', b.x + b.w / 2, b.y + b.h - 14, 13, C.redPale);
   ctx.restore();
 }
@@ -1163,9 +1186,11 @@ function playDraw() {
   }
 
   // ---- your hand
-  const boxes = cardBoxes();
-  for (let i = 0; i < state.hand.length; i++) drawCard(boxes[i], state.hand[i], i, canPlay(state.hand[i]));
-  if (!state.hand.length) text('Tay không còn lá nào.', 750, 620, 18, C.paperDim);
+  const boxes = cardBoxes(), tossing = state.phase === 'discard';
+  for (let i = 0; i < state.hand.length; i++) {
+    drawCard(boxes[i], state.hand[i], i, tossing || canPlay(state.hand[i]), tossing);
+  }
+  if (!state.hand.length) text('Tay không còn lá nào.', 740, 620, 18, C.paperDim);
 
   // ---- what to do now, then what just happened. The prompt fades on its own and
   //      stops coming once you have met the step enough times; the log line stays.

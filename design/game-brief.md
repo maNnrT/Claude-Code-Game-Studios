@@ -15,6 +15,8 @@ After play: *"ly thừa là sao nhỉ, và game cũng chưa hướng dẫn gì n
 
 After play: *"1. các hướng dẫn chuyển sang dạng tự tắt 2. cho phép xem lại 3 ly sau khi đã úp xuống và tráo, nhưng mà xem 3 ly là gì thôi nhé chứ không phải xem chính xác ly nào ở vị trí nào"*
 
+After play: *"khi uống rượu thì không được lá bài mới hả"* → *"khi đầy thì cho phép discard bài để đúng với mức card tối đa, và khởi đầu với 1 card thôi"*
+
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
 **Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
@@ -43,6 +45,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 ## Core loop
 - Nhìn ba ly mới (mỗi ván rót lại cả ba) → chốt, hoặc trả xu để tráo bộ khác (lần đầu mỗi ván miễn phí)
 - Ly úp xuống và xáo → đánh bài trên tay để bẻ ván, nếu bạn đã đủ say
+- Mở trận chỉ có 1 lá; mỗi ván rút thêm 1 lá, vượt trần thì tự chọn lá để bỏ (mỗi lá bỏ được xu)
 - Bạn chọn một ly, khách chọn một trong hai ly còn lại, cả hai uống → ai chạm trần trước thì nôn
 - Thắng ván → xu và tiến độ đêm; thua ván → mất một nến; hết nến → hết lượt chơi, bắt đầu lại từ đêm một
 - **Leads:** board-and-abstract dẫn **luật, lượt và nước đi của đối thủ**; roguelike-deckbuilder dẫn **cấu trúc lượt chơi, bộ bài và kinh tế**; từ bạn: **độ say** dẫn cả sát thương lẫn tài nguyên, và **chuột** dẫn cách chạm vào mọi thứ.
@@ -58,6 +61,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Luật của khách đổi sau mỗi 3 ly nó uống; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
 - [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
 - [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật
+- [x] Tay bài lớn dần trong trận: mở trận 1 lá, mỗi ván rút 1, vượt trần thì người chơi tự chọn lá để bỏ — không có lá nào bị âm thầm đổi thành xu
 - [x] Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi
 - [x] Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút
 - [x] Dạy trong lúc chơi, và mọi hướng dẫn tự tắt: dòng nhắc việc mờ dần rồi ngừng hẳn sau ba lần, 9 lời nhắc một-lần-duy-nhất, bảng luật đầy đủ ở Tab lúc nào cũng mở được
@@ -75,6 +79,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - hít thở / giảm trần vĩnh viễn · in the slice *(guessed)*
 - dạy trong lúc chơi, không có màn hướng dẫn, và hướng dẫn tự tắt · in the slice
 - xem lại ba ly là gì sau khi xáo, nhưng không xem được vị trí · in the slice
+- tay bài lớn dần, bỏ bài do người chơi chọn · in the slice
 
 ## Keep
 -
