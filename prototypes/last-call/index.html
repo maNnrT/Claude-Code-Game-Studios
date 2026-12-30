@@ -207,8 +207,37 @@ const CARDS = {
             desc: () => 'Hạ ' + (tune.coolDrop * scale()) + ' say ngay. Trần của bạn mất vĩnh viễn ' + (tune.coolMaxLoss * scale()) + '.' },
 };
 const CARD_IDS = Object.keys(CARDS);
+const FIRST_CARD = 'peek';   // Dò: the one card every match opens with
+// A card's effect tier is the night it is, plus the levels you have paid for.
+function cardTier(id) { return Math.min(4, state.night + ((state.owned && state.owned[id]) || 0)); }
+function owns(id) { return !!state.owned && state.owned[id] != null; }
+function ownedIds() { return CARD_IDS.filter(owns); }
+function unlockCost() { return tune.unlockBase + tune.unlockStep * (ownedIds().length - 1); }
+function upgradeCost(id) { return tune.upgradeBase + tune.upgradeStep * (state.owned[id] || 0); }
+// The next tier that actually reads differently. A level you pay for always shows on the card.
+function nextTier(id) {
+  if (!owns(id)) return 0;
+  const t = cardTier(id), now = CARDS[id].desc(t);
+  for (let n = t + 1; n <= 4; n++) if (CARDS[id].desc(n) !== now) return n;
+  return 0;
+}
+function canUpgrade(id) { return owns(id) && state.owned[id] < tune.levelMax && nextTier(id) > 0; }
+// Between matches the guest pushes a few cards across the bar — never the whole shelf,
+// and never the same few twice. You can always READ the ledger; you cannot always buy.
+function rollOffer() {
+  const pool = [];
+  for (const id of CARD_IDS) {
+    if (!owns(id)) pool.push({ id, kind: 'unlock' });
+    else if (canUpgrade(id)) pool.push({ id, kind: 'upgrade' });
+  }
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  state.offer = pool.slice(0, tune.offerSlots).map(o => o.id);
+}
+function isOffered(id) { return !!state.offer && state.offer.indexOf(id) >= 0; }
 function cardThreshold(id) {
-  const t = state.night;
+  // A level you bought counts exactly like a night: you get the later effect now,
+  // and you pay the later threshold for it. An upgrade buys time, not free power.
+  const t = cardTier(id);
   let v = tune[CARDS[id].key] + tune.tierStep * (t - 1);
   if (ruleIs('fog')) v += tune.brainFogAdd;
   return v;
@@ -241,12 +270,21 @@ const GLASS_X = [400, 640, 880], GLASS_Y = 352;
 const GLASS_BOX = GLASS_X.map(x => ({ x: x - 64, y: GLASS_Y - 178, w: 128, h: 196 }));
 const BTN = {
   change: { x: 1038, y: 250, w: 218, h: 56 },
+  pool:   { x: 1038, y: 320, w: 218, h: 56 },
 };
 // the little ? in a button's corner, its own hit box
 function helpBox(b) { return { x: b.x + b.w - 40, y: b.y + 2, w: 38, h: 34 }; }
 const CARD_W = 116, CARD_H = 152, CARD_GAP = 14, CARD_Y = 548;
 const HAND_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'];
 const HAND_LETTERS = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'];
+// The ledger's seven slots: every card in the game, owned or not, in a fixed order.
+function poolBoxes() {
+  const cols = 4, w = 232, h = 196, gx = 20, gy = 18;
+  const x0 = (W - (cols * w + (cols - 1) * gx)) / 2, y0 = 158;
+  return CARD_IDS.map((_, i) => ({
+    x: x0 + (i % cols) * (w + gx), y: y0 + Math.floor(i / cols) * (h + gy), w, h,
+  }));
+}
 function cardBoxes() {
   const n = state.hand.length; if (!n) return [];
   const avail = 600, gap = n > 4 ? 8 : CARD_GAP;
@@ -576,6 +614,7 @@ function freshRun() {
     t: 0, score: 0, gained: '', margin: 0,
     night: 1, match: 1, wins: 0,
     candles: tune.candleStart, coins: tune.coinStart,
+    owned: { [FIRST_CARD]: 0 }, offer: [], pool: false, poolPick: -1,
     maxLoss: 0,
     pInt: 0, gInt: 0,
     pBurn: 0, gBurn: 0, liver: 0,
@@ -619,7 +658,8 @@ function prompt() {
 
 // ---- The deck ---------------------------------------------------------------------------------
 function refillDeck() {
-  const d = CARD_IDS.slice();
+  const d = ownedIds();
+  if (!d.length) return;
   for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const s = d[i]; d[i] = d[j]; d[j] = s; }
   state.deck = state.deck.concat(d);
 }
@@ -697,8 +737,7 @@ function startMatch() {
   state.pInt = 0; state.gInt = 0; state.pBurn = 0; state.gBurn = 0; state.liver = 0;
   state.roundNo = 1; state.overkill = false;
   state.rule = 'none'; state.sinceRule = 0;
-  state.hand = []; state.deck = []; refillDeck();
-  drawCards(tune.handStart);
+  state.hand = [FIRST_CARD]; state.deck = []; refillDeck();
   advanceRule();
   pourRound();
   state.log = 'Đêm ' + state.night + ' · ván ' + state.match + '. Trần của khách: ' + gMax() + '.';
@@ -727,7 +766,7 @@ function playCard(i) {
   const id = state.hand[i];
   if (!id) return;
   if (!canPlay(id)) { pop('Chưa đủ say: cần ' + cardThreshold(id) + ' say', C.redPale); return; }
-  const c = CARDS[id], t = state.night;
+  const c = CARDS[id], t = cardTier(id);
   if (c.target) { state.targeting = { id, i }; state.log = c.name + ' — chọn một ly (1 / 2 / 3).'; SFX.card(); return; }
   state.hand.splice(i, 1); SFX.card();
   if (id === 'both') { state.bothHands = true; pop('Hai Tay: khách uống cả ly thừa', C.amberPale); }
@@ -742,7 +781,7 @@ function applyTarget(slot) {
   const tg = state.targeting; if (!tg) return;
   const g = state.glasses[slot];
   if (!g || g.state !== 'full') { pop('Ly đó không còn.', C.redPale); return; }
-  const id = tg.id, t = state.night;
+  const id = tg.id, t = cardTier(id);
   if (id === 'coin') { // the coin spins; the player stops it
     state.flip = { slot, a: 0, done: false, cardIndex: tg.i };
     state.targeting = null;
@@ -835,7 +874,7 @@ function resolveRound() {
     pop('Khách gục. +' + c + ' xu' + (state.overkill ? ' (Dập!)' : ''), C.amber);
     SFX.win();
     events.push({ e: 'win', night: state.night, match: state.match, overkill: state.overkill });
-    state.phase = 'matchend'; state.pt = 0; return;
+    state.phase = 'matchend'; state.pt = 0; rollOffer(); return;
   } else if (pOver) {
     state.candles--;
     SFX.lose();
@@ -846,7 +885,7 @@ function resolveRound() {
     }
     pop('Bạn gục — mất một nến. Rửa mặt, đánh lại.', C.redPale);
     hint('candle', 'Mất một nến. Hết nến là hết lượt chơi, bắt đầu lại từ đêm một — không có save.');
-    state.phase = 'matchend'; state.pt = 0; state.lostMatch = true; return;
+    state.phase = 'matchend'; state.pt = 0; state.lostMatch = true; rollOffer(); return;
   }
   // nobody is down: another round
   state.roundNo++;
@@ -865,7 +904,7 @@ function afterMatch() {
     state.night++;
     state.candles = Math.min(tune.candleMax, state.candles + tune.candlePerNight);
     state.maxLoss = 0;
-    state.phase = 'nightend'; state.pt = 0;
+    state.phase = 'nightend'; state.pt = 0; rollOffer();
     return;
   }
   state.match++;
@@ -932,6 +971,36 @@ function playUpdate(dt) {
     if (mouse.click || pressed('Space') || pressed('Escape') || pressed('Enter')) state.explain = null;
     return;
   }
+
+  // ---- the card ledger: what you own, what you could own
+  if (state.pool) {
+    const shopping = ph === 'matchend' || ph === 'nightend';
+    if (pressed('KeyB') || pressed('Escape') || pressed('Tab') || pressed('Space') || pressed('Enter')) { state.pool = false; return; }
+    const boxes = poolBoxes();
+    for (let i = 0; i < CARD_IDS.length; i++) {
+      if (!clickBox(boxes[i]) && !pressed(HAND_KEYS[i])) continue;
+      const id = CARD_IDS[i];
+      if (!shopping) { state.poolPick = i; return; }
+      if (!isOffered(id)) { pop('Tối nay khách không bán lá này.', C.paperDim); return; }
+      if (!owns(id)) {
+        const c = unlockCost();
+        if (state.coins < c) { pop('Thiếu ' + (c - state.coins) + ' xu.', C.redPale); return; }
+        state.coins -= c; state.owned[id] = 0;
+        state.offer.splice(state.offer.indexOf(id), 1);
+        pop('Mở khóa ' + CARDS[id].name + ' · −' + c + ' xu', C.amberPale); SFX.card();
+      } else if (canUpgrade(id)) {
+        const c = upgradeCost(id);
+        if (state.coins < c) { pop('Thiếu ' + (c - state.coins) + ' xu.', C.redPale); return; }
+        state.coins -= c; state.owned[id] += nextTier(id) - cardTier(id);
+        state.offer.splice(state.offer.indexOf(id), 1);
+        pop(CARDS[id].name + ' lên bậc ' + state.owned[id] + ', ngưỡng lên ' + cardThreshold(id) + ' · −' + c + ' xu', C.amberPale); SFX.coin();
+      } else pop(CARDS[id].name + ' đã hết bậc.', C.paperDim);
+      return;
+    }
+    if (mouse.click) state.pool = false;
+    return;
+  }
+  if (pressed('KeyB') || clickBox(BTN.pool)) { state.pool = true; state.poolPick = -1; return; }
   if (clickBox(helpBox(BTN.change))) { state.explain = 'change'; return; }
   if (ph !== 'offer' && pressed('KeyR')) { state.explain = 'change'; return; }
 
@@ -1071,7 +1140,7 @@ function drawCard(b, id, i, playable, tossing) {
   else { ctx.moveTo(-12, -10); ctx.lineTo(12, -10); ctx.moveTo(0, -10); ctx.lineTo(0, 6); ctx.moveTo(-8, 0); ctx.lineTo(0, 8); ctx.lineTo(8, 0); }
   ctx.stroke(); ctx.restore();
   // three lines at most, so nothing ever runs into the row below
-  wrapText(c.desc(state.night), b.x + b.w / 2, b.y + 92, 12, playable ? C.paperDim : '#a79d8b', b.w - 16, 14, 3);
+  wrapText(c.desc(cardTier(id)), b.x + b.w / 2, b.y + 92, 12, playable ? C.paperDim : '#a79d8b', b.w - 16, 14, 3);
   // the bottom row is the key OR the shortfall, never both
   if (tossing) text('bỏ [' + HAND_LETTERS[i] + '] +' + tune.coinDiscard, b.x + b.w / 2, b.y + b.h - 14, 13, C.redPale);
   else if (playable) text('[' + HAND_LETTERS[i] + ']', b.x + b.w / 2, b.y + b.h - 14, 15, C.amber);
@@ -1207,6 +1276,15 @@ function playDraw() {
     ctx.strokeStyle = qh ? C.amberPale : C.amber; ctx.lineWidth = 2; ctx.stroke();
     text('?', q.x + q.w / 2, q.y + q.h / 2 + 1, 18, qh ? C.ink : C.amber);
   }
+  { // the ledger button is live at every moment of the game
+    const b = BTN.pool, hov = inBox(b);
+    rr(b.x, b.y, b.w, b.h, 8);
+    ctx.fillStyle = hov ? '#3a2a1c' : 'rgba(20,14,10,0.86)'; ctx.fill();
+    ctx.strokeStyle = hov ? C.amberPale : C.amber; ctx.lineWidth = hov ? 3 : 2; ctx.stroke();
+    text('Bể bài', b.x + 16, b.y + 22, 19, C.paper, 'left');
+    text('[B]', b.x + 16, b.y + 42, 13, C.amber, 'left');
+    text(ownedIds().length + ' / ' + CARD_IDS.length, b.x + b.w - 14, b.y + 42, 17, C.amberPale, 'right');
+  }
 
   // ---- your hand
   const boxes = cardBoxes(), tossing = state.phase === 'discard';
@@ -1261,6 +1339,8 @@ function playDraw() {
     ctx.restore();
   });
 
+
+
   // ---- what a ? says, when one is open
   if (state.explain) {
     ctx.fillStyle = 'rgba(8,5,3,0.72)'; ctx.fillRect(0, 0, W, H);
@@ -1292,6 +1372,7 @@ function playDraw() {
       text(won ? 'THẮNG VÁN ' + state.match : 'THUA VÁN ' + state.match, 640, 282, 40, won ? C.amberPale : C.redPale);
       text(won ? (state.overkill ? 'Dập — khách vượt trần rất xa.' : 'Khách gục trước.') : 'Bạn gục trước. Mất một nến.', 640, 336, 20, C.paper);
       text('Nến còn: ' + Math.max(0, state.candles) + ' · xu: ' + state.coins, 640, 372, 18, C.paperDim);
+      text('Bấm B mở bể bài. Tối nay khách bán ' + state.offer.length + ' lá.', 640, 404, 17, C.amber);
     }
     text('Space hoặc bấm chuột để tiếp', 640, 460, 18, C.amber);
   }
@@ -1330,6 +1411,67 @@ function playDraw() {
   ctx.restore();
   drawVignette();
   drawGrain(t);
+
+  // ---- the card ledger
+  if (state.pool) {
+    const shopping = state.phase === 'matchend' || state.phase === 'nightend';
+    ctx.fillStyle = 'rgba(8,5,3,0.93)'; ctx.fillRect(0, 0, W, H);
+    text('BỂ BÀI', 640, 72, 32, C.amberPale);
+    text(shopping ? 'Giữa hai trận. Khách chỉ đẩy qua quầy vài lá — viền sáng là lá tối nay bán được.'
+                  : 'Đang trong trận: xem thoải mái, nhưng chỉ mua được ở màn nghỉ giữa hai trận.',
+      640, 104, 16, shopping ? C.paper : C.paperDim);
+    drawCoin(548, 136, 1); text(String(state.coins) + ' xu', 572, 137, 19, C.amberPale, 'left');
+    if (shopping) text('nâng bậc thì ngưỡng say của lá cũng lên theo', 668, 137, 15, C.redPale, 'left');
+    const boxes = poolBoxes();
+    CARD_IDS.forEach((id, i) => {
+      const b = boxes[i], c = CARDS[id], have = owns(id), lvl = have ? state.owned[id] : 0;
+      const sold = shopping && isOffered(id), hov = inBox(b);
+      const tier = Math.min(4, state.night + lvl), thr = cardThreshold(id);
+      rr(b.x, b.y, b.w, b.h, 10);
+      ctx.fillStyle = have ? (hov ? '#3a2a1c' : 'rgba(26,18,12,0.95)') : 'rgba(16,11,8,0.95)';
+      ctx.fill();
+      ctx.strokeStyle = sold ? (hov ? C.amberPale : C.amber)
+        : have ? 'rgba(224,162,67,0.42)' : 'rgba(150,140,120,0.3)';
+      ctx.lineWidth = sold && hov ? 3 : 2; ctx.stroke();
+      text(c.name, b.x + 14, b.y + 24, 20, have ? C.paper : '#cfc5b0', 'left');
+        text('[' + HAND_LETTERS[i] + ']', b.x + b.w - 14, b.y + 24, 13, C.amber, 'right');
+      // what it does and what it asks of you — stated whether you own it or not
+      text(have ? 'bậc ' + tier + (lvl ? ' (mua ' + lvl + ')' : '') : 'chưa mở khóa',
+        b.x + 14, b.y + 45, 13, have ? C.amberPale : '#a79d8b', 'left');
+      text('ngưỡng ' + thr + ' say', b.x + b.w - 14, b.y + 45, 13, C.paperDim, 'right');
+      wrapText(c.desc(tier), b.x + b.w / 2, b.y + 68, 12, C.paperDim, b.w - 20, 15, 3);
+      ctx.strokeStyle = 'rgba(224,162,67,0.25)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(b.x + 14, b.y + 118); ctx.lineTo(b.x + b.w - 14, b.y + 118); ctx.stroke();
+      if (!have) {
+        if (sold) {
+          text('MỞ KHÓA · ' + unlockCost() + ' xu', b.x + b.w / 2, b.y + 140, 16,
+            state.coins >= unlockCost() ? C.amberPale : C.redPale);
+          text('mở ra đúng như trên', b.x + b.w / 2, b.y + 166, 12, C.paperDim);
+        } else if (shopping) text('tối nay khách không bán', b.x + b.w / 2, b.y + 142, 13, C.paperDim);
+        else {
+          text('mở khóa: ' + unlockCost() + ' xu', b.x + b.w / 2, b.y + 138, 14, C.paperDim);
+          text('mua ở màn nghỉ giữa hai trận', b.x + b.w / 2, b.y + 160, 12, C.paperDim);
+        }
+      } else if (lvl >= tune.levelMax || !nextTier(id)) {
+        text(lvl >= tune.levelMax ? 'đã hết bậc' : 'lá này không lên bậc được', b.x + b.w / 2, b.y + 142, 13, C.paperDim);
+      } else if (!sold) {
+        if (shopping) text('tối nay khách không bán', b.x + b.w / 2, b.y + 142, 13, C.paperDim);
+        else {
+          text('bậc ' + nextTier(id) + ': ' + upgradeCost(id) + ' xu', b.x + b.w / 2, b.y + 138, 14, C.paperDim);
+          text('ngưỡng sẽ lên ' + (thr + tune.tierStep * (nextTier(id) - tier)) + ' say', b.x + b.w / 2, b.y + 160, 12, C.paperDim);
+        }
+      } else {
+        // the whole of what the money buys: the new effect AND the new price in say
+        const nt = nextTier(id), nthr = thr + tune.tierStep * (nt - tier);
+        text('NÂNG BẬC ' + nt + ' · ' + upgradeCost(id) + ' xu', b.x + b.w / 2, b.y + 138, 15,
+          state.coins >= upgradeCost(id) ? C.amberPale : C.redPale);
+        text('ngưỡng lên ' + nthr + ' say', b.x + b.w / 2, b.y + 158, 12, C.redPale);
+        wrapText(c.desc(nt), b.x + b.w / 2, b.y + 176, 11, C.paperDim, b.w - 20, 13, 2);
+      }
+    });
+    text(shopping ? 'Bấm vào lá viền sáng, hoặc A S D F G H J, để mua.  ·  B hoặc Esc để đóng'
+                  : 'B hoặc Esc để đóng', 640, 664, 16, C.amber);
+  }
 }
 
 const scenes = {

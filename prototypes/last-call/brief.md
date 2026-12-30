@@ -23,6 +23,8 @@ After play: *"các luật nên xuất hiện ngẫu nhiên, nhưng người chơ
 
 After play: *"rót nhầm có vẻ nhẹ quá, 1 ly là nước lọc thì cũng phải có rủi ro, đẩy rủi ro lên đi"* · *"không cho lá rót lại nhé… người chơi phải sống với kết quả đó"* · *"có bug đang im lặng mà vẫn rút bài được"*
 
+After play: *"mặc định khi bắt đầu 1 ván mới thì chỉ có lá bài dò thôi nhé, để tránh ngẫu nhiên nhận được các lá bài mạnh"* · *"cho phép tôi xem bể các lá bài đã mở khóa… giữa các ván thì có thể mở khóa các lá bài mới / nhận các nâng cấp cho lá bài sẵn có phải dùng xu để mở khóa"* · *"tôi bổ sung thêm yếu tố ngẫu nhiên, và khi nâng cấp lá bài thì yêu cầu độ say cũng phải cao hơn"* · *"trước khi mở khóa hay nâng cấp thì phải cho biết đầy đủ công dụng và yêu cầu độ say của nó"*
+
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
 **Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
@@ -62,7 +64,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 ## Features
 - [x] Ván ba ly úp sấp: bạn chọn một, khách chọn một trong hai còn lại, cả hai cùng uống; chạm đúng trần vẫn tính là nôn, cả hai cùng chạm thì hòa và đánh lại
 - [x] Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say
-- [x] 7 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm — không có lá nào rót lại ván, kết quả của một lá là kết quả bạn phải sống với nó
+- [x] 7 lá bài, mỗi lá một cách bẻ ván, bậc của lá là đêm cộng số bậc bạn đã mua — không có lá nào rót lại ván, kết quả của một lá là kết quả bạn phải sống với nó
 - [x] 12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**
 - [x] Cứ 3 ván khách ra một luật — ván nào thì biết trước, luật nào thì không — và luật chỉ sống đúng ván ấy; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
 - [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
@@ -76,6 +78,12 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Tráo ly chỉ bấm được trước khi úp ly, và có dấu ? mở bảng giải thích; không nút nào gọi được luật ra
 - [x] Ván không có luật chỉ rót rượu thật: Rượu Nhạt (0) và Nước Lọc (−3) chỉ lên bàn khi có luật, hoặc do một lá bài
 - [x] Rót Nhầm đặt cả hai thái cực lên bàn cùng lúc: một ly Nước Lọc (−3) và một ly Cồn (+9), úp sấp như nhau
+- [x] Mỗi trận mở ra với đúng một lá Dò, cố định — không có lá mạnh nào rơi vào tay nhờ may
+- [x] Bể bài [B]: xem cả bảy lá, lá nào đã mở khóa, bậc bao nhiêu, ngưỡng bao nhiêu, giá bao nhiêu — mở được ngay giữa ván, kể cả lúc đang chọn ly, chỉ là không mua được ở đó
+- [x] Giữa hai trận khách chỉ đẩy qua quầy 3 lá ngẫu nhiên: mở khóa lá mới (10 xu, mỗi lá sau +6) hoặc nâng bậc lá đang có (12 xu, mỗi bậc sau +10, tối đa 3 bậc). Lá không nằm trong ba lá đó thì tối nay không mua được
+- [x] Mỗi ô trong bể bài nói đủ trước khi bạn trả tiền: công dụng của lá, ngưỡng say của nó, và với một lần nâng bậc thì cả công dụng mới lẫn ngưỡng mới
+- [x] Chỉ bán bậc nào thực sự đổi tác dụng của lá: nâng Dò là nhảy thẳng lên bậc lật 2 ly, còn lá nào không đổi gì theo bậc thì ghi "lá này không lên bậc được" và không bán
+- [x] Một bậc mua được tính y như một đêm: lá ăn theo tác dụng của đêm sau, nhưng **ngưỡng say của nó cũng lên theo đúng bằng ngần ấy** — nâng cấp mua thời gian, không mua sức mạnh miễn phí
 
 ## Your systems
 - ván russian roulette 3 ly rượu · in the slice
@@ -95,6 +103,11 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - luật đến đúng hẹn, nội dung ngẫu nhiên, sống một ván rồi tắt · in the slice
 - ly 0 và ly −3 chỉ xuất hiện khi có luật · in the slice
 - không có đường rót lại: kết quả của một lá bài là kết quả cuối · in the slice
+- mở trận bằng một lá Dò cố định · in the slice
+- bể bài xem được mọi lúc, mua được giữa hai trận · in the slice
+- khách chỉ bán vài lá ngẫu nhiên mỗi lần nghỉ · in the slice
+- nâng bậc thì ngưỡng say của lá cũng lên theo · in the slice
+- nói đủ công dụng và ngưỡng trước khi mua · in the slice
 
 ## Keep
 
@@ -118,7 +131,6 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 ## Out of scope
 - Nhiều nhân vật chơi được, mỗi người một bộ bài: grow it
 - Sự kiện viết thành lời có lựa chọn: add it as a feature
-- Nâng cấp bài ở chỗ nghỉ: change it after play
 - Vật phẩm dùng một lần: change it after play
 - Mở thêm bài và vật phẩm qua nhiều lượt chơi: grow it
 - Đồng hồ đếm giờ cho mỗi bên: change it after play

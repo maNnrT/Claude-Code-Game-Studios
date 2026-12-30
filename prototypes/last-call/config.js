@@ -34,7 +34,7 @@ window.CONFIG = {
   guestN4M3: { value: 168, min: 20, max: 480, step: 1 },
 
   // ---- Bài trên tay -------------------------------------------------------------------
-  handStart: { value: 1, min: 0, max: 6, step: 1 }, // số bài được chia lúc mở trận
+  // mở trận luôn là một lá Dò, cố định — không còn số bài chia ngẫu nhiên
   handN1: { value: 3, min: 1, max: 6, step: 1 }, // số bài giữ được, mỗi đêm một con số
   handN2: { value: 3, min: 1, max: 6, step: 1 },
   handN3: { value: 4, min: 1, max: 6, step: 1 },
@@ -66,6 +66,12 @@ window.CONFIG = {
   changeMult: { value: 2, min: 1, max: 4, step: 1 },   // mỗi lần tráo sau nhân lên
 
   // ---- Hít thở: hạ say ngay, nhưng giảm trần vĩnh viễn (nhân với hệ số đêm) -----------
+  unlockBase: { value: 10, min: 0, max: 80, step: 1 },  // mở khóa lá đầu tiên
+  unlockStep: { value: 6, min: 0, max: 40, step: 1 },   // mỗi lá mở khóa sau cộng thêm
+  upgradeBase: { value: 12, min: 0, max: 80, step: 1 }, // nâng bậc 1
+  upgradeStep: { value: 10, min: 0, max: 40, step: 1 }, // mỗi bậc sau cộng thêm
+  levelMax: { value: 3, min: 0, max: 3, step: 1 },      // số bậc mua được của một lá
+  offerSlots: { value: 3, min: 1, max: 7, step: 1 },    // mỗi lần nghỉ khách chỉ bán bấy nhiêu lá
   coolDrop: { value: 8, min: 1, max: 40, step: 1 },
   coolMaxLoss: { value: 3, min: 0, max: 20, step: 1 },
 
