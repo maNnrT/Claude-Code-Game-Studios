@@ -1,0 +1,33 @@
+L1	pass	evidence/look-late.png	Mặt bàn gỗ chiếm từ y196 xuống hết màn, một bóng đèn thả thấp là nguồn sáng duy nhất, nón sáng xếp 4 lớp nên mép tán ra chứ không cắt vạch. Ly vẽ tay có khối, cao sáng ở thành trái và bóng ellipse đổ trên bàn. Hạt nhiễu và quét ngang phủ toàn khung. Gỗ nâu, hổ phách cho đèn/rượu/an toàn, xanh bệnh cho Rượu Ngâm và Nhạt, đỏ son chỉ xuất hiện ở vạch 90% và khi thanh say qua đó. Mặt rượu sóng sánh và cả khung nghiêng — trong ảnh này người chơi ở 13/15 nên đường chân bàn nghiêng thấy rõ.
+L2	pass	evidence/look-choose.png	Inscryption: bàn tối một đèn, đối thủ không có mặt, chỉ có tay. Buckshot Roulette: nhiễu phim và sức ép của một ván úp sấp. Balatro: bài cầm tay, rê chuột thì bài ngóc lên 16px và tự nói ngưỡng còn thiếu. Drunken Goddess Reflux: chỉ luật chơi, không tên, không art, không nhân vật.
+L3	pass	index.html W 1280 H 720 static	2D, camera cố định nhìn thẳng xuống bàn, khung không bao giờ dời; chỉ nghiêng rất nhẹ khi sắp chạm trần.
+F1	pass	evidence/look-choose.png	Ba ly mỗi ván, bạn chọn một, khách chọn một trong hai còn lại, cả hai uống cùng lúc. Chạm đúng trần tính là gục (pInt >= pMax). Cả hai cùng gục là hòa. KHÁC BRIEF: hòa thì cả hai về 0 và đánh tiếp, chứ không đánh lại đúng ván đó.
+F2	pass	evidence/look-late.png	Một thanh duy nhất vừa là trần vừa là điều kiện đánh bài. Ở 5 say chỉ Sấp Ngửa (ngưỡng 1) sáng; ở 13 say cả ba lá sáng. Đánh bài không hạ say một điểm nào.
+F3	pass	index.html 7 cards tierStep 12	Bảy lá: Đập Ly, Sấp Ngửa, Dò, Hai Tay, Rót Lại, Gan, Ép Ly. Cả bảy đều lên ngưỡng 12 mỗi đêm nên có 4 bậc giá. KHÁC BRIEF: chỉ 4 trong 7 lá đổi tác dụng theo bậc (Đập Ly rút thêm bài, Dò lật 2 ly, Gan cắt 2, Sấp Ngửa quay chậm lại); Hai Tay, Rót Lại và Ép Ly chỉ lên ngưỡng.
+F4	pass	evidence/figures.png	Mười hai loại rượu, mỗi loại một bóng dáng riêng vẽ tay: Gạo +1, Nếp +2, Thuốc +3, Đế +5, Nhạt 0, Ngâm +7, Mơ +1, Đục (ẩn), Ly Của Khách (= say hiện tại của khách), Cay +4, Cồn +9, Nước Lọc −3.
+F5	pass	evidence/look-late.png	Luật Tay Nặng đã tự lên sau khi khách uống 3 ly — thấy trên bảng luật, và ly thừa Rượu Thuốc hiện +4 thay vì +3 đúng như luật nói. Chín luật, Mù Mờ và Tận Thế mở từ đêm 2 và đêm 3.
+F6	pass	evidence/look-late.png	Ảnh này ở ĐÊM 1/4, Ván 2/3, một chấm thắng. Trần khách đã lên 12 ở ván 2 đúng bảng 6/12/18. Ba ô nến đều tắt vì candleStart 0.
+F7	pass	evidence/look-late.png	Xu 22 sau một ván thắng cộng bỏ bài thừa, từ 6 lúc bắt đầu. Tráo ly lần đầu miễn phí, Đổi luật 10, Hít thở 12 — giá in ngay trên nút.
+F8	pass	evidence/look-breath.png	Hít thở đã bấm: báo "−8 say, nhưng trần mất 3 cả lượt chơi" và góc túi hiện "trần −3" vĩnh viễn. Dập cộng 6 xu khi khách vượt trần từ 10 trở lên (overkillMargin nhân hệ số đêm) — có trong code, chưa bắt được ảnh.
+F9	pass	evidence/look-late.png	Mọi nút có phím in kèm ([R] [T] [C]), mỗi ly có đĩa số 1/2/3 dưới chân, mỗi lá bài có [A]/[S]/[D]. Vùng bấm chuột dùng chung toạ độ với phần vẽ. CHƯA KIỂM: phần nhấc theo con trỏ không chạy được trong ảnh chụp headless vì không có chuột.
+S1	pass	evidence/look-choose.png	Ván ba ly úp sấp: hai ly úp, một ly thừa ngửa, chọn bằng 1/2/3 hoặc bấm chuột.
+S2	pass	evidence/look-late.png	Độ say vừa là trần vừa là điều kiện bài — 13/15 thì cả ba lá sáng.
+S3	pass	evidence/look-choose.png	Bài gate bằng độ say, lá chưa đủ ghi rõ "thiếu 1 say" và "thiếu 5 say".
+S4	pass	evidence/look-late.png	Bốn đêm, mỗi đêm ba ván, trần khách 6 rồi 12 ở ván 2.
+S5	pass	evidence/look-late.png	Ba ô nến dưới trái, đều tắt ở đêm 1; thua là mất một, hết là về màn thua.
+S6	pass	evidence/look-late.png	Xu 22, nút Tráo ly ghi miễn phí cho lần đầu rồi 3/6/12.
+S7	pass	index.html pointerdown 3 vùng bấm	Chuột làm được mọi việc bàn phím làm: ly, bài, ba nút, bấm bàn để chốt, bấm để sang ván. Phần hover chưa chạy được trong ảnh headless.
+S8	pass	evidence/look-late.png	Luật của khách đổi theo lượt — Tay Nặng đã lên sau 3 ly khách uống.
+S9	pass	evidence/look-breath.png	Hít thở hạ 8 say và cắt vĩnh viễn 3 trần; "trần −3" hiện ở góc túi.
+M1	pass	evidence/title.png	Màn hình mở ra tối, một bóng đèn thả thấp, ba ly trên bàn. Không có menu nào trước khi chơi.
+M2	missing	index.html 3 numbered discs	Không có chữ dạy, và con trỏ đi qua ly nào thì ly đó nhấc lên 12px — hai phần này có. KHÔNG CÓ phần ba ly nhấp nháy theo thứ tự 1 2 3; thay vào đó mỗi ly có một đĩa số cố định dưới chân, luôn hiện.
+M3	pass	evidence/look-reach.png	Bấm ly 2 và tay bạn vào khung từ mép dưới, với tới ly.
+M4	pass	evidence/look-reach.png	Cùng lúc đó tay khách vào khung từ mép trên và lấy ly 1 — một trong hai ly còn lại.
+M5	pass	evidence/look-reach.png	Cả hai cùng uống, dòng kết ghi "Bạn +5 · khách +5". Bên nào nhích nhiều hơn tuỳ ly bốc được, không cố định.
+M6	pass	evidence/look-late.png	Tới ván sau, lá hết xám vì say đã lên: ở 5 say chỉ một lá sáng, ở 13 say cả ba. Lá cụ thể là Đập Ly hay không thì tuỳ bài rút.
+M7	pass	index.html drawBroken 7 mảnh	Đập Ly đặt ly thành broken, vẽ 7 mảnh vỡ trên bàn, bật skipDrink nên bạn bỏ lượt uống còn khách vẫn uống. CHƯA BẮT ĐƯỢC ẢNH: lá đó chưa rơi vào tay trong lượt chạy thử.
+M8	pass	evidence/look-late.png	Khoảnh khắc ăn khớp có thật: ở 13/15 say, đúng lúc nguy nhất, cả ba lá mới sáng. Lá sáng vì bạn đã uống quá nhiều.
+C1	pass	evidence/look-late.png	Ván 2 đêm 1, trần khách 12, khách ở 8, bạn ở 13/15 — đúng thế kẹt brief mô tả: ly nhẹ thì khách không nhích, ly nặng thì đẩy cả mình.
+C2	pass	evidence/look-late.png	Ba ô nến đều tắt: candleStart 0, thua ván đầu là candles xuống −1 và về màn thua.
+C3	pass	config.js candlePerNight 1	Qua đêm một thì được nến thứ nhất, tối đa 3.
+C4	pass	config.js guestN1M1 6 guestN4M3 168	Khách không đánh khá hơn: senseN1 là 0 nên đêm 1 nó chọn ngẫu nhiên hoàn toàn. Cái tăng là trần (6/12/18 → 36/42/48 → 66/72/78 → 108/138/168) và luật (Mù Mờ +20 ngưỡng từ đêm 2, Tận Thế từ đêm 3).

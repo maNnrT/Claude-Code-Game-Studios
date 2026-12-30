@@ -1,115 +1,107 @@
-# Game Brief: Ash Between Us (Tro Tàn Giữa Chúng Ta)
+# Game Brief: Last Call (Ly Cuối)
 
 ## In your words
 
-> game metroidvania, với 2 nhân vật chính là kẻ thù, nhưng không nhân vật nào là người ác, chỉ là những con người cố gắng sống sót trong 1 thế giới hậu tận thế, thế giới hậu tận thế sau chiến tranh hạt nhân, với những con quái vật gớm ghiếc, nhân vật 1 là 1 người cha muốn bảo vệ con gái, nhân vật 2 là 1 người đàn ông đã mất tất cả và giờ là 1 kẻ lang bạt, mỗi 1 nhân vật đều có kỹ năng đặc trưng gắn liền với xuất thân/thiết lập của họ, nhân vật 1 lối chơi đặc trừng là ẩn nấp, lén lút, nhân vật 2 có lối chơi chiến đấu cận chiến mạnh mẽ, game có nhiều cái kết, lựa chọn của người chơi khi điều khiển nhân vật này có thể ảnh hưởng đến nhân vật kia
+> ok clone gameplay Drunken Goddess Reflux đi, strip down mọi thứ không cần thiết, tôi chỉ cần chơi game thôi,
 
-1. Hai nhân vật: Chơi lần lượt theo cốt truyện, như tlou 2 hay re requiem
-2. Ảnh hưởng chéo: c (cả trạng thái thế giới lẫn cách đối xử với người kia)
-3. Kết thúc: 1 vài cuộc đụng độ của 2 nhân vật sẽ ảnh hưởng đến kết thúc của thế giới, còn con đường của từng nhân vật sẽ được quyết bởi hành trình của riêng nhân vật đó
-4. Lối chơi: bộ kỹ năng của người cha sẽ khuyến khích lén lút, bộ kỹ năng của kẻ lang bạt sẽ khuyến khích chiến đấu trực diện, nhưng không nhân vật nào bị giới hạn cách chơi
-5. Độ khó: chết thì sẽ quay về điểm nghỉ, không mất gì, game dễ thôi, nhưng vẫn có những màn chơi đẩy độ khó lên cao (1 chút thôi) để tạo sự căng thẳng, hồi hộp cần thiết
-6. Lớn lên: thiết kế theo kiểu lock-key, nhân vật này có thể mở đường cho nhân vật kia, nhưng nếu bỏ qua thì vẫn có con đường khác để đi, hoặc 1 con đường nhưng nhân vật kia phải làm nhiều việc hơn để đi được con đường đó
-7. Look: vẽ tay như hades và hades 2
-8. Slice: 1 phiên chơi ngắn cho cả 2 nhân vật đi, có thể đổi qua lại, 2 màn chơi được thiết kế để có thể đi cả theo hướng lén lút hoặc chiến đấu trực diện
+> hỗ trợ chuột nữa nhé
 
-**Pitch:** Hai người sống sót đi qua cùng một khu đổ nát nhiễm xạ, lần lượt theo chương — và mỗi cánh cửa bạn nạy mở hay chặn lại khi chơi người này sẽ nằm nguyên đó chờ người kia.
+Từ phần tra cứu ngay trên, bạn chốt lại phần gameplay muốn có: *ván russian roulette 3 ly rượu với một đối thủ quỷ, hệ độ say vừa là máu vừa là mana, bài Drunken Deception gate bằng độ say, 4 level đối thủ tăng trần, nến làm mạng, coin để tráo ly.*
 
-**Genre:** metroidvania × lén lút (mashup)
+1. Bản sao: **game gốc cùng thể loại** — nguyên bộ luật chơi, tên/nhân vật/art là của riêng nó.
+2. Điều khiển: **hỗ trợ chuột nữa**.
 
-**Controls:** ←/→ hoặc A/D đi · Space nhảy · S/↓ ngồi thấp (đi im tiếng) · J ra đòn · K kỹ năng đặc trưng · E tương tác (ghế nghỉ, nạy, nhặt) · Tab bản đồ *(guessed)*
+**Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
-**Question:** Việc một nhân vật mở hay chặn đường cho nhân vật kia có khiến người chơi thật sự dừng lại cân nhắc không? *(guessed)*
+**Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
 
-**Hooks:** Hai nhân vật là kẻ thù của nhau mà không ai là kẻ ác · việc bạn làm ở chương này nằm lại trong thế giới và chương sau phải sống với nó · kỹ năng khuyến khích một lối chơi nhưng không khóa cứng lối nào.
+**Controls:** Chơi được hoàn toàn bằng chuột, hoàn toàn bằng bàn phím, hoặc trộn cả hai — không thao tác nào chỉ có ở một bên.
+- **Chuột:** rê lên một ly thì ly đó nhấc nhẹ và sáng viền, bấm để chọn. Rê lên một lá bài thì lá đó ngóc lên và hiện ngưỡng say cùng hiệu ứng của nó; bài chưa đủ ngưỡng thì xám và hiện *thiếu bao nhiêu say*. Các nút **Tráo ly**, **Đổi luật**, **Hít thở** nằm cạnh bàn, có giá tiền in trên nút. Bấm chỗ trống để sang ván tiếp.
+- **Bàn phím:** `1/2/3` chọn ly · `A/S/D/F` đánh bài trên tay · `R` tráo ly · `T` đổi luật · `C` hít thở · `Space` xác nhận / sang ván · `Tab` xem luật và bài · `P` tạm dừng · `M` tắt tiếng.
+
+**Question:** Một ván ba ly úp sấp có thành quyết định thật được không, khi cái thanh giữ bạn sống cũng là cái thanh trả tiền cho bài của bạn?
+
+**Hooks:** Một thanh làm hai việc — độ say vừa là máu vừa là mana. Bài không tốn gì để đánh, nhưng phải **say đủ ngưỡng** mới đánh được, và đánh xong không hạ say. Muốn mạnh thì phải tự đẩy mình về phía bờ vực.
 
 **Intent:**
 
 ## Look and references
-
-- Look: 2D vẽ tay, nét mực dày và mảng sơn phủ, đặt trong tro bụi hậu hạt nhân. Nhân vật và quái là chỗ sáng/tối rõ nhất màn hình, nền giữ trong dải hẹp hơn; viền sáng hổ phách tách người khỏi nền. Hình khối: người gầy, góc cạnh, vai lệch; quái phình và sai tỉ lệ. Bảng màu: tro xám-xanh (nền), vàng-xanh bệnh (vùng nhiễm xạ), hổ phách ấm (đèn, ghế nghỉ — chỗ an toàn), đỏ son *chỉ* cho nguy hiểm và máu; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào mặt, bàn tay và vũ khí; nền để thưa sau chỗ chơi. Một mật độ nét, một luật viền, một kiểu đổ bóng. Nét riêng: tro bay chậm trôi ngang màn hình suốt, dày thêm khi có quái gần. Mọi hình đều vẽ, không emoji, không hình tròn trơn.
-- References: Hades & Hades II (nét mực, mảng sơn, viền sáng) · The Last of Us Part II (chuyển chương giữa hai người đối đầu) · Hollow Knight (ghế nghỉ, bản đồ tự lấp dần).
-- View: 2D · Camera: `follow2d`, nhìn ngang; camera dẫn theo hướng đi, đứng yên qua các cú nhảy thường, dừng ở mép mỗi phòng.
+- Look: *(guessed)* Mặt bàn gỗ tối chiếm gần hết màn hình, một bóng đèn thả thấp là nguồn sáng duy nhất; ly thủy tinh vẽ tay có khối và bóng đổ, không phải hình tròn trơn. Hai bàn tay vào khung từ hai mép bàn — tay bạn và tay khách, tay khách sai một chút về tỉ lệ. Hạt nhiễu phim và quét ngang rất nhẹ phủ toàn màn. Bảng màu: gỗ nâu tối (bàn), hổ phách ấm (đèn, rượu, chỗ an toàn), xanh lá bệnh (ly độc), đỏ son *chỉ* cho ngưỡng sắp nôn; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào ly, bàn tay và mặt bài; ngoài vùng đèn để tối trơn. Một luật viền, một kiểu đổ bóng. Nét riêng: mặt rượu trong ly **sóng sánh theo độ say của người cầm** — càng say sóng càng mạnh, và ở sát trần thì cả khung hình nghiêng nhẹ theo. Mọi hình đều vẽ, không emoji, không hình tròn trơn.
+- References: Inscryption (bàn tối một đèn, đối thủ chỉ có hai bàn tay) · Buckshot Roulette (sức ép của một ván úp sấp, nhiễu phim) · Balatro (thẻ bài cầm tay, rê chuột lên thì bài ngóc lên và tự giải thích) · Drunken Goddess Reflux (luật chơi, và chỉ luật chơi).
+- View: 2D · Camera: `static`, nhìn thẳng xuống mặt bàn, khung không di chuyển.
 
 ## First minute
-
-*(guessed)* Mở ra ở một ghế nghỉ dưới hầm: người cha đang quấn áo quanh con gái ngủ. Không có chữ dạy — con bé ho một tiếng, và luồng gió kéo tro về phía lối ra bên phải. Bạn đi, học nhảy qua một khe nứt sàn. Hành lang sau đó có con quái đầu tiên: Kẻ Nghe, mù, đi theo tiếng động — chạy thì nó quay phắt lại, ngồi thấp (S) thì vòng tròn tiếng động quanh chân bạn co lại và nó đi lướt qua. Cuối hành lang là một cửa cuốn kẹt nửa chừng; bấm E để nạy, cửa bật mở rất to, Kẻ Nghe lao tới, bạn chui lọt và cửa sập sau lưng. Màn hình dừng một nhịp, một dòng chữ nhỏ: "Cửa cuốn khu B — đã mở." Đó là mối nối: nó mở cho bạn, và nó cũng sẽ mở sẵn cho gã lang bạt ở chương sau — kể cả khi bạn không muốn vậy.
+Màn hình tối, chỉ có một bóng đèn và ba ly úp sấp. Không có chữ dạy: con trỏ đi qua ly nào thì ly đó nhấc lên theo, và ba ly nhấp nháy nhẹ theo thứ tự `1 2 3` cho người không dùng chuột. Bạn bấm một ly và tay bạn với tới. Khách lấy một trong hai ly còn lại. Cả hai cùng uống; thanh say của bạn nhích, thanh của khách nhích nhiều hơn. Ván hai, ván ba — tới ván bốn thì một lá bài trên tay bạn hết xám: **Đập Ly**, ngưỡng 2, và bạn vừa đúng 5 say. Bạn bấm nó, một ly vỡ, bạn bỏ lượt uống đó và khách vẫn phải uống. Đó là khoảnh khắc ăn khớp: lá bài ấy sáng *vì* bạn đã uống quá nhiều.
 
 ## Challenge
-
-Nguy hiểm thật đến trong 60–90 giây đầu (Kẻ Nghe ở hành lang mở màn). Nhìn chung game dễ: chết là về ghế nghỉ gần nhất, không mất gì, không có game over. Hai chỗ siết độ khó (một chút thôi): giữa chương người cha, một phòng có hai Kẻ Nghe và một Chó Tro *nhìn được* — không đánh thắng nổi cả ba, phải tính đường; và trong chương gã lang bạt, một Kẻ Ôm bọc giáp chặn lối hẹp, phải đỡ-phản đúng nhịp mới qua. Về sau quái không mạnh thêm, mà đứng chung với nhau theo kiểu khó chịu hơn.
+Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của khách đã lên 12 và bạn nhận ra mình đang phải chọn giữa ly nhẹ (an toàn, nhưng khách cũng chỉ nhích) và ly nặng (đẩy khách tới gần trần, nhưng cũng đẩy mình). **Bạn bắt đầu với 0 nến** — thua trận đầu là hết. Nến thứ nhất nhận sau khi qua đêm một. Về sau khách không đánh khá hơn, mà **trần của nó tăng** (6/12/18 → 36/42/48 → 66/72/78 → 108/138/168) và **luật của nó bắt đầu cắn**: Mù Mờ cộng 20 vào mọi ngưỡng bài, Tận Thế bóp bể rượu xuống chỉ còn −3 và 9.
 
 ## Core loop
-
-- Vào một khu mới: đọc quái và địa hình, chọn lén qua hay đánh xuyên qua — cả hai đều đi được
-- Mở được một lối (nạy cửa, đạp vỡ vật cản, hạ con chặn đường) → bản đồ co lại, ghế nghỉ gần hơn
-- Lối bạn mở, hoặc bỏ qua, nằm lại trong thế giới → chương của nhân vật kia gặp đúng cái đó
-- Hai người đụng nhau → một lựa chọn → thế giới nghiêng về một trong ba cái kết
-- Chết → ghế nghỉ gần nhất, không mất gì → thử một đường khác
-
-**Leads:** bản đồ, cổng khóa, ghế nghỉ và bản đồ tự lấp — metroidvania · tầm nhìn, tiếng động và báo động của quái — lén lút · nhịp ra đòn và đỡ-phản — metroidvania · cấu trúc chương và cách chuyển nhân vật — lời bạn (TLOU 2) · lock-key chéo giữa hai nhân vật — lời bạn.
+- Nhìn ba ly → chốt, hoặc trả xu để tráo bộ khác (lần đầu mỗi lượt miễn phí)
+- Ly úp xuống và xáo → đánh bài trên tay để bẻ ván, nếu bạn đã đủ say
+- Bạn chọn một ly, khách chọn một trong hai ly còn lại, cả hai uống → ai chạm trần trước thì nôn
+- Thắng ván → xu và tiến độ đêm; thua ván → mất một nến; hết nến → hết lượt chơi, bắt đầu lại từ đêm một
+- **Leads:** board-and-abstract dẫn **luật, lượt và nước đi của đối thủ**; roguelike-deckbuilder dẫn **cấu trúc lượt chơi, bộ bài và kinh tế**; từ bạn: **độ say** dẫn cả sát thương lẫn tài nguyên, và **chuột** dẫn cách chạm vào mọi thứ.
 
 ## Goal & fail state
-
-- Đưa cả hai nhân vật qua khu Trạm B *(guessed)* tới cuộc đụng độ cuối, và thấy một trong ba cái kết của thế giới. Chết chỉ đưa bạn về ghế nghỉ gần nhất, không mất gì. Một phiên trọn vẹn khi bạn chơi hết cả hai chương và xem xong cái kết.
+- Thắng 3 trận mỗi đêm, qua đủ 4 đêm thì khách về và bạn đóng được cửa quán. Thua một trận khi không còn nến là hết lượt chơi — không có save, bắt đầu lại từ đêm một.
 
 ## Features
-
-- [x] Hai chương chơi lần lượt theo cốt truyện — người cha, rồi gã lang bạt — qua cùng một khu
-- [x] Trạng thái thế giới mang sang: cửa mở/chặn, quái còn sống/đã chết, thuốc đã lấy; chương sau gặp đúng cái bạn để lại
-- [x] Bộ kỹ năng riêng, không khóa lối chơi: người cha (ngồi thấp im tiếng, ném gạch đánh lạc hướng, nạy cửa) · gã lang bạt (đòn nặng, đỡ-phản, đạp vỡ vật cản)
-- [x] 4 loại quái, mỗi loại một bóng dáng và một kiểu đe dọa khác nhau: Kẻ Nghe (mù, theo tiếng) · Chó Tro (nhìn, nhanh) · Kẻ Ôm (bọc giáp, chặn lối) · Mẹ Bào Tử (đứng yên, nhả khí độc) *(guessed — tên và loại)*
-- [x] Nón nhìn vẽ trên sàn + vòng tiếng động quanh người chơi; con quái thoáng thấy bạn thì dấu nghi ngờ đầy dần, không báo động ngay
-- [x] Ghế nghỉ (hồi máu, lưu, đánh dấu lối còn khóa) + bản đồ tự lấp dần theo từng phòng
-- [x] Lock-key chéo: 3 chỗ nhân vật này mở đường cho nhân vật kia, mỗi chỗ đều có đường vòng đi được nhưng tốn công hơn
-- [x] 3 cái kết của thế giới, quyết bởi 2 cuộc đụng độ giữa hai người cộng với cảnh cuối *(inferred (strong))*
+- [x] Ván ba ly úp sấp: bạn chọn một, khách chọn một trong hai còn lại, cả hai cùng uống; chạm đúng trần vẫn tính là nôn, cả hai cùng chạm thì hòa và đánh lại
+- [x] Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say
+- [x] 7 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm
+- [x] 12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**
+- [x] Luật của khách đổi sau mỗi 3 ly nó uống; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
+- [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
+- [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật
+- [x] Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi
+- [x] Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút
 
 ## Your systems
-
-- lén lút, ẩn nấp · in the slice
-- chiến đấu cận chiến mạnh mẽ · in the slice
-- kỹ năng đặc trưng gắn với xuất thân từng nhân vật · in the slice
-- lựa chọn của nhân vật này ảnh hưởng nhân vật kia · in the slice
-- nhiều cái kết · in the slice
-- thiết kế lock-key, mở đường cho nhau · in the slice
-- cốt truyện chuyển chương giữa hai nhân vật · in the slice
-- con gái người cha · thin stand-in *(guessed)*
+- ván russian roulette 3 ly rượu · in the slice
+- độ say vừa là máu vừa là mana · in the slice
+- bài Drunken Deception gate bằng độ say · in the slice
+- 4 level đối thủ tăng trần · in the slice
+- nến làm mạng · in the slice
+- coin để tráo ly · in the slice
+- hỗ trợ chuột · in the slice
+- luật của đối thủ đổi theo lượt · in the slice *(guessed)*
+- hít thở / giảm trần vĩnh viễn · in the slice *(guessed)*
 
 ## Keep
-
 -
 
 ## Avoid
-
-- Không ai là kẻ ác: không nhân vật phản diện, không bên đúng bên sai
-- Không khóa cứng lối chơi: không bắt người cha chỉ được lén, không bắt gã lang bạt chỉ được đánh
-- Tên, nhân vật, logo và nghệ thuật cụ thể của Hades / Hades II — chỉ mượn hướng vẽ tay nét mực
+- Tên, art, nhân vật và UI của Drunken Goddess Reflux
+- Cốt truyện, hội thoại, cảnh kể chuyện — bạn nói chỉ cần chơi
+- 11 kết thúc, chìa khóa, phòng riêng của đối thủ, shop linh hồn, khám phá quán bar
+- Hướng dẫn bằng chữ ở đầu game
+- Thao tác chỉ làm được bằng bàn phím, hoặc chỉ làm được bằng chuột
 
 ## Out of scope
-
-- Bản đồ lớn nhiều khu với nhiều kỹ năng: grow it
-- Trùm canh mỗi kỹ năng mới: change it after play
-- Phòng bí mật sau bức tường trông lạ: change it after play
-- Dịch chuyển nhanh giữa các ghế nghỉ: change it after play
-- Huy hiệu/bùa làm đổi kỹ năng: add it as a feature
-- Con gái đi theo như bạn đồng hành không bao giờ làm lộ bạn: add it as a feature
-- Nhiều lối giải cho mọi tình huống, bằng nói chuyện, dụng cụ hay vũ lực: grow it
-- Thế giới thứ hai sau khi kết thúc: grow it
+- Nhiều nhân vật chơi được, mỗi người một bộ bài: grow it
+- Sự kiện viết thành lời có lựa chọn: add it as a feature
+- Nâng cấp bài ở chỗ nghỉ: change it after play
+- Vật phẩm dùng một lần: change it after play
+- Mở thêm bài và vật phẩm qua nhiều lượt chơi: grow it
+- Đồng hồ đếm giờ cho mỗi bên: change it after play
+- Biến thể và luật nhà: change it after play
+- Kéo-thả bài bằng chuột (bấm là đủ cho bàn này): change it after play
+- Chạm trên điện thoại: change it after play
+- Chơi mạng và bảng xếp hạng: needs a server: not built yet
 
 ## Build order
-
-1. (Lát cắt) Đi, nhảy, ngồi thấp + một phòng + một Kẻ Nghe với nón nhìn và vòng tiếng động — chứng minh lén lút đã tay
-2. Đòn nặng và đỡ-phản của gã lang bạt trong đúng phòng đó — chứng minh cả hai lối chơi đều qua được
-3. Ghế nghỉ, bản đồ tự lấp, chết-quay-về
-4. Khu Trạm B đầy đủ: 4 loại quái, 3 chỗ lock-key chéo
-5. Trạng thái thế giới mang sang giữa hai chương
-6. Hai cuộc đụng độ + cảnh cuối + 3 cái kết
-7. Âm thanh, hạt tro, nét mực và mảng sơn phủ
+1. **Slice:** một đêm đầy đủ — ba ly, độ say hai bên, 3 lá bài có ngưỡng, thắng/thua/hòa, 3 trận, và Game Over khi hết nến; chuột và bàn phím chạy song song **ngay từ bước này**, không thêm sau
+2. Đủ 7 lá bài với ngưỡng và 4 bậc nâng cấp
+3. 12 loại rượu, gồm Nước và ly ABV biến thiên
+4. Luật của khách, Mù Mờ và Tận Thế
+5. 4 đêm, bảng trần tăng dần, nến và xu
+6. Dập và Hít thở
+7. Nhìn: bàn tối một đèn, ly vẽ tay sóng sánh theo độ say, nhiễu phim, phản hồi khi rê chuột, màn kết
 
 ---
+**Kill condition:** Nếu sau hai vòng chỉnh mà ván vẫn chỉ là đoán mù — không có lượt nào người chơi nhìn lại và thấy mình đã quyết sai.
 
-**Kill condition:** Nếu sau hai vòng chỉnh mà chuyện "mở đường cho người kia" vẫn không khiến người chơi dừng lại cân nhắc, thì cái móc câu này không có thật. *(guessed)*
+**Who it's for / what they feel:** Người thích Balatro và Buckshot Roulette, muốn một ván căng 20 phút; cảm giác muốn có là *tôi biết mình đang tự giết mình, và tôi vẫn uống*.
 
-**Who it's for / what they feel:** Người thích metroidvania có câu chuyện nặng, muốn ra khỏi game với cảm giác day dứt vì hiểu được cả hai phía. *(guessed)*
-
-**Games you love / don't:** Love Hades & Hades II (nét vẽ tay) · The Last of Us Part II (hai phía, không ai là kẻ ác) · Resident Evil Requiem (chuyển nhân vật theo chương).
+**Games you love / don't:** Bạn nói "clone gameplay Drunken Goddess Reflux" (luật chơi); Inscryption (bàn tối, đối thủ hai bàn tay); Buckshot Roulette (sức ép ván úp sấp); Balatro (bài cầm tay).

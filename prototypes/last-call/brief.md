@@ -1,0 +1,107 @@
+# Game Brief: Last Call (Ly Cuối)
+
+## In your words
+
+> ok clone gameplay Drunken Goddess Reflux đi, strip down mọi thứ không cần thiết, tôi chỉ cần chơi game thôi,
+
+> hỗ trợ chuột nữa nhé
+
+Từ phần tra cứu ngay trên, bạn chốt lại phần gameplay muốn có: *ván russian roulette 3 ly rượu với một đối thủ quỷ, hệ độ say vừa là máu vừa là mana, bài Drunken Deception gate bằng độ say, 4 level đối thủ tăng trần, nến làm mạng, coin để tráo ly.*
+
+1. Bản sao: **game gốc cùng thể loại** — nguyên bộ luật chơi, tên/nhân vật/art là của riêng nó.
+2. Điều khiển: **hỗ trợ chuột nữa**.
+
+**Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
+
+**Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
+
+**Controls:** Chơi được hoàn toàn bằng chuột, hoàn toàn bằng bàn phím, hoặc trộn cả hai — không thao tác nào chỉ có ở một bên.
+- **Chuột:** rê lên một ly thì ly đó nhấc nhẹ và sáng viền, bấm để chọn. Rê lên một lá bài thì lá đó ngóc lên và hiện ngưỡng say cùng hiệu ứng của nó; bài chưa đủ ngưỡng thì xám và hiện *thiếu bao nhiêu say*. Các nút **Tráo ly**, **Đổi luật**, **Hít thở** nằm cạnh bàn, có giá tiền in trên nút. Bấm chỗ trống để sang ván tiếp.
+- **Bàn phím:** `1/2/3` chọn ly · `A/S/D/F` đánh bài trên tay · `R` tráo ly · `T` đổi luật · `C` hít thở · `Space` xác nhận / sang ván · `Tab` xem luật và bài · `P` tạm dừng · `M` tắt tiếng.
+
+**Question:** Một ván ba ly úp sấp có thành quyết định thật được không, khi cái thanh giữ bạn sống cũng là cái thanh trả tiền cho bài của bạn?
+
+**Hooks:** Một thanh làm hai việc — độ say vừa là máu vừa là mana. Bài không tốn gì để đánh, nhưng phải **say đủ ngưỡng** mới đánh được, và đánh xong không hạ say. Muốn mạnh thì phải tự đẩy mình về phía bờ vực.
+
+**Intent:**
+
+## Look and references
+- Look: *(guessed)* Mặt bàn gỗ tối chiếm gần hết màn hình, một bóng đèn thả thấp là nguồn sáng duy nhất; ly thủy tinh vẽ tay có khối và bóng đổ, không phải hình tròn trơn. Hai bàn tay vào khung từ hai mép bàn — tay bạn và tay khách, tay khách sai một chút về tỉ lệ. Hạt nhiễu phim và quét ngang rất nhẹ phủ toàn màn. Bảng màu: gỗ nâu tối (bàn), hổ phách ấm (đèn, rượu, chỗ an toàn), xanh lá bệnh (ly độc), đỏ son *chỉ* cho ngưỡng sắp nôn; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào ly, bàn tay và mặt bài; ngoài vùng đèn để tối trơn. Một luật viền, một kiểu đổ bóng. Nét riêng: mặt rượu trong ly **sóng sánh theo độ say của người cầm** — càng say sóng càng mạnh, và ở sát trần thì cả khung hình nghiêng nhẹ theo. Mọi hình đều vẽ, không emoji, không hình tròn trơn.
+- References: Inscryption (bàn tối một đèn, đối thủ chỉ có hai bàn tay) · Buckshot Roulette (sức ép của một ván úp sấp, nhiễu phim) · Balatro (thẻ bài cầm tay, rê chuột lên thì bài ngóc lên và tự giải thích) · Drunken Goddess Reflux (luật chơi, và chỉ luật chơi).
+- View: 2D · Camera: `static`, nhìn thẳng xuống mặt bàn, khung không di chuyển.
+
+## First minute
+Màn hình tối, chỉ có một bóng đèn và ba ly úp sấp. Không có chữ dạy: con trỏ đi qua ly nào thì ly đó nhấc lên theo, và ba ly nhấp nháy nhẹ theo thứ tự `1 2 3` cho người không dùng chuột. Bạn bấm một ly và tay bạn với tới. Khách lấy một trong hai ly còn lại. Cả hai cùng uống; thanh say của bạn nhích, thanh của khách nhích nhiều hơn. Ván hai, ván ba — tới ván bốn thì một lá bài trên tay bạn hết xám: **Đập Ly**, ngưỡng 2, và bạn vừa đúng 5 say. Bạn bấm nó, một ly vỡ, bạn bỏ lượt uống đó và khách vẫn phải uống. Đó là khoảnh khắc ăn khớp: lá bài ấy sáng *vì* bạn đã uống quá nhiều.
+
+## Challenge
+Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của khách đã lên 12 và bạn nhận ra mình đang phải chọn giữa ly nhẹ (an toàn, nhưng khách cũng chỉ nhích) và ly nặng (đẩy khách tới gần trần, nhưng cũng đẩy mình). **Bạn bắt đầu với 0 nến** — thua trận đầu là hết. Nến thứ nhất nhận sau khi qua đêm một. Về sau khách không đánh khá hơn, mà **trần của nó tăng** (6/12/18 → 36/42/48 → 66/72/78 → 108/138/168) và **luật của nó bắt đầu cắn**: Mù Mờ cộng 20 vào mọi ngưỡng bài, Tận Thế bóp bể rượu xuống chỉ còn −3 và 9.
+
+## Core loop
+- Nhìn ba ly → chốt, hoặc trả xu để tráo bộ khác (lần đầu mỗi lượt miễn phí)
+- Ly úp xuống và xáo → đánh bài trên tay để bẻ ván, nếu bạn đã đủ say
+- Bạn chọn một ly, khách chọn một trong hai ly còn lại, cả hai uống → ai chạm trần trước thì nôn
+- Thắng ván → xu và tiến độ đêm; thua ván → mất một nến; hết nến → hết lượt chơi, bắt đầu lại từ đêm một
+- **Leads:** board-and-abstract dẫn **luật, lượt và nước đi của đối thủ**; roguelike-deckbuilder dẫn **cấu trúc lượt chơi, bộ bài và kinh tế**; từ bạn: **độ say** dẫn cả sát thương lẫn tài nguyên, và **chuột** dẫn cách chạm vào mọi thứ.
+
+## Goal & fail state
+- Thắng 3 trận mỗi đêm, qua đủ 4 đêm thì khách về và bạn đóng được cửa quán. Thua một trận khi không còn nến là hết lượt chơi — không có save, bắt đầu lại từ đêm một.
+
+## Features
+- [x] Ván ba ly úp sấp: bạn chọn một, khách chọn một trong hai còn lại, cả hai cùng uống; chạm đúng trần vẫn tính là nôn, cả hai cùng chạm thì hòa và đánh lại
+- [x] Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say
+- [x] 7 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm
+- [x] 12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**
+- [x] Luật của khách đổi sau mỗi 3 ly nó uống; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
+- [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
+- [x] Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật
+- [x] Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi
+- [x] Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút
+
+## Your systems
+- ván russian roulette 3 ly rượu · in the slice
+- độ say vừa là máu vừa là mana · in the slice
+- bài Drunken Deception gate bằng độ say · in the slice
+- 4 level đối thủ tăng trần · in the slice
+- nến làm mạng · in the slice
+- coin để tráo ly · in the slice
+- hỗ trợ chuột · in the slice
+- luật của đối thủ đổi theo lượt · in the slice *(guessed)*
+- hít thở / giảm trần vĩnh viễn · in the slice *(guessed)*
+
+## Keep
+-
+
+## Avoid
+- Tên, art, nhân vật và UI của Drunken Goddess Reflux
+- Cốt truyện, hội thoại, cảnh kể chuyện — bạn nói chỉ cần chơi
+- 11 kết thúc, chìa khóa, phòng riêng của đối thủ, shop linh hồn, khám phá quán bar
+- Hướng dẫn bằng chữ ở đầu game
+- Thao tác chỉ làm được bằng bàn phím, hoặc chỉ làm được bằng chuột
+
+## Out of scope
+- Nhiều nhân vật chơi được, mỗi người một bộ bài: grow it
+- Sự kiện viết thành lời có lựa chọn: add it as a feature
+- Nâng cấp bài ở chỗ nghỉ: change it after play
+- Vật phẩm dùng một lần: change it after play
+- Mở thêm bài và vật phẩm qua nhiều lượt chơi: grow it
+- Đồng hồ đếm giờ cho mỗi bên: change it after play
+- Biến thể và luật nhà: change it after play
+- Kéo-thả bài bằng chuột (bấm là đủ cho bàn này): change it after play
+- Chạm trên điện thoại: change it after play
+- Chơi mạng và bảng xếp hạng: needs a server: not built yet
+
+## Build order
+1. **Slice:** một đêm đầy đủ — ba ly, độ say hai bên, 3 lá bài có ngưỡng, thắng/thua/hòa, 3 trận, và Game Over khi hết nến; chuột và bàn phím chạy song song **ngay từ bước này**, không thêm sau
+2. Đủ 7 lá bài với ngưỡng và 4 bậc nâng cấp
+3. 12 loại rượu, gồm Nước và ly ABV biến thiên
+4. Luật của khách, Mù Mờ và Tận Thế
+5. 4 đêm, bảng trần tăng dần, nến và xu
+6. Dập và Hít thở
+7. Nhìn: bàn tối một đèn, ly vẽ tay sóng sánh theo độ say, nhiễu phim, phản hồi khi rê chuột, màn kết
+
+---
+**Kill condition:** Nếu sau hai vòng chỉnh mà ván vẫn chỉ là đoán mù — không có lượt nào người chơi nhìn lại và thấy mình đã quyết sai.
+
+**Who it's for / what they feel:** Người thích Balatro và Buckshot Roulette, muốn một ván căng 20 phút; cảm giác muốn có là *tôi biết mình đang tự giết mình, và tôi vẫn uống*.
+
+**Games you love / don't:** Bạn nói "clone gameplay Drunken Goddess Reflux" (luật chơi); Inscryption (bàn tối, đối thủ hai bàn tay); Buckshot Roulette (sức ép ván úp sấp); Balatro (bài cầm tay).

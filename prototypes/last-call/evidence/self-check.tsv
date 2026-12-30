@@ -1,0 +1,102 @@
+time	2026-12-30 08:46:22
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: *(guessed)* Mặt bàn gỗ tối chiếm gần hết màn hình, một bóng đèn thả thấp là nguồn sáng duy nhất; ly thủy tinh vẽ tay có khối và bóng đổ, không phải hình tròn trơn. Hai bàn tay vào khung từ hai mép bàn — tay bạn và tay khách, tay khách sai một chút về tỉ lệ. Hạt nhiễu phim và quét ngang rất nhẹ phủ toàn màn. Bảng màu: gỗ nâu tối (bàn), hổ phách ấm (đèn, rượu, chỗ an toàn), xanh lá bệnh (ly độc), đỏ son *chỉ* cho ngưỡng sắp nôn; bóng ngả lạnh, sáng ngả ấm. Chi tiết dồn vào ly, bàn tay và mặt bài; ngoài vùng đèn để tối trơn. Một luật viền, một kiểu đổ bóng. Nét riêng: mặt rượu trong ly **sóng sánh theo độ say của người cầm** — càng say sóng càng mạnh, và ở sát trần thì cả khung hình nghiêng nhẹ theo. Mọi hình đều vẽ, không emoji, không hình tròn trơn.	
+checklist	L2	unlisted	-	References: Inscryption (bàn tối một đèn, đối thủ chỉ có hai bàn tay) · Buckshot Roulette (sức ép của một ván úp sấp, nhiễu phim) · Balatro (thẻ bài cầm tay, rê chuột lên thì bài ngóc lên và tự giải thích) · Drunken Goddess Reflux (luật chơi, và chỉ luật chơi).	
+checklist	L3	unlisted	-	View: 2D · Camera: `static`, nhìn thẳng xuống mặt bàn, khung không di chuyển.	
+checklist	F1	unlisted	-	Ván ba ly úp sấp: bạn chọn một, khách chọn một trong hai còn lại, cả hai cùng uống; chạm đúng trần vẫn tính là nôn, cả hai cùng chạm thì hòa và đánh lại	
+checklist	F2	unlisted	-	Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say	
+checklist	F3	unlisted	-	7 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm	
+checklist	F4	unlisted	-	12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**	
+checklist	F5	unlisted	-	Luật của khách đổi sau mỗi 3 ly nó uống; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)	
+checklist	F6	unlisted	-	4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0	
+checklist	F7	unlisted	-	Xu kiếm từ thắng/hòa/bỏ bài thừa, tiêu để tráo ly và đổi luật	
+checklist	F8	unlisted	-	Dập: thắng mà đẩy khách vượt trần ≥10 cho thêm xu · Hít thở: hạ say ngay, nhưng **giảm vĩnh viễn trần của bạn** trong cả lượt chơi	
+checklist	F9	unlisted	-	Chuột và bàn phím ngang hàng: rê chuột lên ly thì ly nhấc, lên bài thì bài ngóc lên và nói ngưỡng còn thiếu; mọi nút có phím tắt và mọi phím tắt có nút	
+checklist	S1	unlisted	-	ván russian roulette 3 ly rượu · in the slice	
+checklist	S2	unlisted	-	độ say vừa là máu vừa là mana · in the slice	
+checklist	S3	unlisted	-	bài Drunken Deception gate bằng độ say · in the slice	
+checklist	S4	unlisted	-	4 level đối thủ tăng trần · in the slice	
+checklist	S5	unlisted	-	nến làm mạng · in the slice	
+checklist	S6	unlisted	-	coin để tráo ly · in the slice	
+checklist	S7	unlisted	-	hỗ trợ chuột · in the slice	
+checklist	S8	unlisted	-	luật của đối thủ đổi theo lượt · in the slice *(guessed)*	
+checklist	S9	unlisted	-	hít thở / giảm trần vĩnh viễn · in the slice *(guessed)*	
+checklist	M1	unlisted	-	Màn hình tối, chỉ có một bóng đèn và ba ly úp sấp.	
+checklist	M2	unlisted	-	Không có chữ dạy: con trỏ đi qua ly nào thì ly đó nhấc lên theo, và ba ly nhấp nháy nhẹ theo thứ tự `1 2 3` cho người không dùng chuột.	
+checklist	M3	unlisted	-	Bạn bấm một ly và tay bạn với tới.	
+checklist	M4	unlisted	-	Khách lấy một trong hai ly còn lại.	
+checklist	M5	unlisted	-	Cả hai cùng uống; thanh say của bạn nhích, thanh của khách nhích nhiều hơn.	
+checklist	M6	unlisted	-	Ván hai, ván ba — tới ván bốn thì một lá bài trên tay bạn hết xám: **Đập Ly**, ngưỡng 2, và bạn vừa đúng 5 say.	
+checklist	M7	unlisted	-	Bạn bấm nó, một ly vỡ, bạn bỏ lượt uống đó và khách vẫn phải uống.	
+checklist	M8	unlisted	-	Đó là khoảnh khắc ăn khớp: lá bài ấy sáng *vì* bạn đã uống quá nhiều.	
+checklist	C1	unlisted	-	Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của khách đã lên 12 và bạn nhận ra mình đang phải chọn giữa ly nhẹ (an toàn, nhưng khách cũng chỉ nhích) và ly nặng (đẩy khách tới gần trần, nhưng cũng đẩy mình).	
+checklist	C2	unlisted	-	**Bạn bắt đầu với 0 nến** — thua trận đầu là hết.	
+checklist	C3	unlisted	-	Nến thứ nhất nhận sau khi qua đêm một.	
+checklist	C4	unlisted	-	Về sau khách không đánh khá hơn, mà **trần của nó tăng** (6/12/18 → 36/42/48 → 66/72/78 → 108/138/168) và **luật của nó bắt đầu cắn**: Mù Mờ cộng 20 vào mọi ngưỡng bài, Tận Thế bóp bể rượu xuống chỉ còn −3 và 9.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	17px Georgia, "Times New Roman", serif	tabular	0
+digits	log	16px Georgia, "Times New Roman", serif	tabular	0
+digits	log	19px Georgia, "Times New Roman", serif	tabular	0
+digits	log	21px Georgia, "Times New Roman", serif	tabular	0
+digits	log	14px Georgia, "Times New Roman", serif	tabular	0
+digits	log	22px Georgia, "Times New Roman", serif	tabular	0
+digits	log	15px Georgia, "Times New Roman", serif	tabular	0
+digits	log	12px Georgia, "Times New Roman", serif	tabular	0
+digits	log	13px Georgia, "Times New Roman", serif	tabular	0
+digits	log	20px Georgia, "Times New Roman", serif	tabular	0
+digits	log	18px Georgia, "Times New Roman", serif	tabular	0
+digits	log	40px Georgia, "Times New Roman", serif	tabular	0
+measure	step-time	play	0.007	1.000	658
+lane	play	stop	11.0	189
+uncaught	play	0
+text	play	canvas	357,377,443,393	24.0	2.29	inside	Rượu Thuốc
+text	play	canvas	390,399,411,414	28.5	8.68	inside	+3
+text	play	canvas	397,430,404,441	22.5	6.88	inside	1
+text	play	canvas	605,378,675,393	24.0	1.75	inside	Rượu Gạo
+text	play	canvas	630,399,650,413	28.5	5.00	inside	+1
+text	play	canvas	636,430,644,441	22.5	6.63	inside	2
+text	play	canvas	876,382,885,399	33.0	4.35	inside	?
+text	play	canvas	876,430,884,442	22.5	6.88	inside	3
+text	play	canvas	38,26,156,44	27.0	7.17	inside	KHÁCH CUỐI
+text	play	canvas	406,30,440,44	27.0	6.19	inside	8 / 6
+text	play	canvas	594,33,693,51	28.5	6.96	inside	Chưa ra luật
+text	play	canvas	575,56,711,69	18.0	6.72	inside	Khách còn đang nhìn bạn.
+text	play	canvas	858,29,948,49	28.5	14.18	inside	ĐÊM 1 / 4
+text	play	canvas	858,56,963,71	21.0	7.08	inside	Ván 1 / 3 · thắng 1
+text	play	canvas	38,566,78,583	27.0	7.00	inside	BẠN
+text	play	canvas	367,566,410,580	27.0	14.05	inside	6 / 15
+text	play	canvas	227,658,248,674	30.0	13.63	inside	16
+text	play	canvas	1054,243,1109,262	27.0	7.02	inside	Tráo ly
+text	play	canvas	1054,264,1071,276	18.0	7.02	inside	[R]
+text	play	canvas	1187,251,1241,267	21.0	7.02	inside	miễn phí
+text	play	canvas	1054,307,1116,325	27.0	7.02	inside	Đổi luật
+text	play	canvas	1054,328,1070,340	18.0	7.02	inside	[T]
+text	play	canvas	1224,315,1240,328	24.0	7.02	inside	10
+text	play	canvas	1054,371,1109,386	27.0	7.01	inside	Hít thở
+text	play	canvas	1054,392,1071,404	18.0	7.01	inside	[C]
+text	play	canvas	1224,379,1240,391	24.0	7.01	inside	12
+text	play	canvas	567,561,638,579	24.0	11.65	inside	Sấp Ngửa
+text	play	canvas	656,562,662,572	21.0	8.54	inside	1
+text	play	canvas	574,634,666,646	16.5	5.80	inside	Một ly thành Nước
+text	play	canvas	575,648,665,660	16.5	5.80	inside	(−3) hoặc Cồn (9).
+text	play	canvas	611,679,629,692	21.0	7.10	inside	[A]
+text	play	canvas	717,563,747,576	24.0	11.65	inside	Gan
+text	play	canvas	785,562,793,573	21.0	8.54	inside	6
+text	play	canvas	701,634,800,646	16.5	5.80	inside	Mỗi ly bạn uống bớt
+text	play	canvas	716,648,785,660	16.5	5.80	inside	1 say, hết trận.
+text	play	canvas	742,679,758,692	21.0	7.10	inside	[S]
+text	play	canvas	840,559,884,579	24.0	6.93	inside	Ép Ly
+text	play	canvas	913,562,926,573	21.0	7.43	inside	10
+text	play	canvas	841,634,919,646	16.5	6.93	inside	Bạn chọn ly cho
+text	play	canvas	851,648,909,660	16.5	6.93	inside	khách uống.
+text	play	canvas	852,679,909,692	18.0	5.88	inside	thiếu 4 say
+text	play	canvas	573,478,707,494	24.0	13.10	inside	Bạn +1 · khách +3
+text	play	canvas	507,257,771,294	54.0	13.49	inside	THẮNG VÁN 1
+text	play	canvas	571,327,708,346	28.5	13.84	inside	Khách gục trước.
+text	play	canvas	570,363,710,378	24.0	6.88	inside	Nến còn: 0 · xu: 16
+text	play	canvas	534,451,747,469	24.0	8.44	inside	Space hoặc bấm chuột để tiếp
+screen	play	drawn
+shot	play	prototypes/last-call/evidence/play.png
+responds	changed	40
