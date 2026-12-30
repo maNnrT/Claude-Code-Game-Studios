@@ -46,7 +46,6 @@ window.CONFIG = {
   thrCoin: { value: 1, min: 0, max: 40, step: 1 },    // Sấp Ngửa
   thrPeek: { value: 0, min: 0, max: 40, step: 1 },    // Dò
   thrBoth: { value: 8, min: 0, max: 40, step: 1 },    // Hai Tay
-  thrRepour: { value: 3, min: 0, max: 40, step: 1 },  // Rót Lại
   thrLiver: { value: 6, min: 0, max: 40, step: 1 },   // Gan
   thrBreath: { value: 8, min: 0, max: 60, step: 1 },   // Hít Thở
   thrForce: { value: 10, min: 0, max: 40, step: 1 },  // Ép Ly

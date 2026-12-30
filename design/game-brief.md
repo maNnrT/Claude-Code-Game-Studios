@@ -21,6 +21,8 @@ After play: *"đổi luật và hít thở có vẻ mạnh quá, hãy nhớ vai 
 
 After play: *"các luật nên xuất hiện ngẫu nhiên, nhưng người chơi có thể biết khi nào luật xuất hiện chứ không xuất hiện khi tôi yêu cầu hay khi kích hoạt 1 nút bấm"* · *"rượu +0 hoặc -3 không nên tự xuất hiện ở những vòng không có luật"* · *"luật thì chỉ nên tồn tại 1 vòng"* · *"các đoạn hướng dẫn luật của game ngắn gọn hơn"*
 
+After play: *"rót nhầm có vẻ nhẹ quá, 1 ly là nước lọc thì cũng phải có rủi ro, đẩy rủi ro lên đi"* · *"không cho lá rót lại nhé… người chơi phải sống với kết quả đó"* · *"có bug đang im lặng mà vẫn rút bài được"*
+
 **Pitch:** Bạn là người đóng cửa quán, và vị khách cuối sẽ không về cho tới khi một trong hai không đứng dậy nổi — ba ly úp sấp mỗi ván, và càng say bạn càng đánh được những lá bài bẩn hơn.
 
 **Genre:** roguelike-deckbuilder × board-and-abstract (mashup) — đấu tay đôi trên một mặt bàn
@@ -60,7 +62,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 ## Features
 - [x] Ván ba ly úp sấp: bạn chọn một, khách chọn một trong hai còn lại, cả hai cùng uống; chạm đúng trần vẫn tính là nôn, cả hai cùng chạm thì hòa và đánh lại
 - [x] Độ say vừa là máu vừa là mana: mỗi lá bài có ngưỡng say tối thiểu, đánh bài không hạ say
-- [x] 8 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm
+- [x] 7 lá bài, mỗi lá một cách bẻ ván, mỗi lá có 4 bậc nâng cấp theo đêm — không có lá nào rót lại ván, kết quả của một lá là kết quả bạn phải sống với nó
 - [x] 12 loại rượu với ABV khác nhau, gồm Nước (−3) và một ly có ABV **bằng độ say hiện tại của khách**
 - [x] Cứ 3 ván khách ra một luật — ván nào thì biết trước, luật nào thì không — và luật chỉ sống đúng ván ấy; trong đó Mù Mờ (+20 mọi ngưỡng bài) và Tận Thế (bể rượu chỉ còn −3 và 9)
 - [x] 4 đêm × 3 trận, trần say của khách tăng dần theo bảng; nến làm mạng, bắt đầu 0
@@ -73,6 +75,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - [x] Hít Thở là lá bài thứ tám, mở bằng ngưỡng say, không phải nút mua bằng xu
 - [x] Tráo ly chỉ bấm được trước khi úp ly, và có dấu ? mở bảng giải thích; không nút nào gọi được luật ra
 - [x] Ván không có luật chỉ rót rượu thật: Rượu Nhạt (0) và Nước Lọc (−3) chỉ lên bàn khi có luật, hoặc do một lá bài
+- [x] Rót Nhầm đặt cả hai thái cực lên bàn cùng lúc: một ly Nước Lọc (−3) và một ly Cồn (+9), úp sấp như nhau
 
 ## Your systems
 - ván russian roulette 3 ly rượu · in the slice
@@ -91,6 +94,7 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - dấu ? trên nút, mở bảng nói rõ nút làm gì và giá bao nhiêu · in the slice
 - luật đến đúng hẹn, nội dung ngẫu nhiên, sống một ván rồi tắt · in the slice
 - ly 0 và ly −3 chỉ xuất hiện khi có luật · in the slice
+- không có đường rót lại: kết quả của một lá bài là kết quả cuối · in the slice
 
 ## Keep
 
@@ -106,6 +110,8 @@ Nguy hiểm thật đến ở ván 2–3 của đêm một, khi trần của kh�
 - Thao tác chỉ làm được bằng bàn phím, hoặc chỉ làm được bằng chuột
 - Chữ dạy chiến thuật trên màn hình (kiểu "đẩy say lên cao thì dùng được bài mạnh") — màn hình chỉ nói luật là gì, không nói nên chơi thế nào
 - Công cụ cho phép người chơi gỡ ngược tình thế sau khi ly đã úp và tráo
+- Lá bài rót lại ván: đánh một lá ra kết quả xấu thì phải sống với nó
+- Luật chỉ có lợi cho người chơi: luật nào cũng phải cắn
 - Nút hay thao tác nào cho phép người chơi gọi luật ra: luật là việc của khách, người chơi chỉ được biết trước nó đến ván nào
 - Chữ dài dòng giải thích luật — mỗi luật một câu ngắn
 

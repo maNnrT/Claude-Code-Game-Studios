@@ -3,9 +3,9 @@ L2	pass	evidence/look-choose.png	Inscryption: bàn tối một đèn, đối th�
 L3	pass	index.html W 1280 H 720 static	2D, camera cố định nhìn thẳng xuống bàn, khung không bao giờ dời; chỉ nghiêng rất nhẹ khi sắp chạm trần.
 F1	pass	evidence/look-choose.png	Ba ly mỗi ván, bạn chọn một, khách chọn một trong hai còn lại, cả hai uống cùng lúc. Chạm đúng trần tính là gục (pInt >= pMax). Cả hai cùng gục là hòa. KHÁC BRIEF: hòa thì cả hai về 0 và đánh tiếp, chứ không đánh lại đúng ván đó.
 F2	pass	evidence/look-late.png	Một thanh duy nhất vừa là trần vừa là điều kiện đánh bài. Ở 5 say chỉ Sấp Ngửa (ngưỡng 1) sáng; ở 13 say cả ba lá sáng. Đánh bài không hạ say một điểm nào.
-F3	pass	index.html 8 cards tierStep 12	Tám lá: Đập Ly, Sấp Ngửa, Dò, Hai Tay, Rót Lại, Gan, Ép Ly, Hít Thở. Cả tám lên ngưỡng 12 mỗi đêm nên có 4 bậc giá. KHÁC BRIEF: chỉ 4 trong 8 lá đổi tác dụng theo bậc; Hai Tay, Rót Lại, Ép Ly và Hít Thở chỉ lên ngưỡng.
+F3	pass	index.html 7 cards tierStep 12	Bảy lá: Đập Ly, Sấp Ngửa, Dò, Hai Tay, Gan, Ép Ly, Hít Thở. Rót Lại đã bỏ — không còn đường rót lại ván sau khi một lá cho kết quả xấu. Cả bảy lên ngưỡng 12 mỗi đêm nên có 4 bậc giá; 4 lá đổi tác dụng theo bậc.
 F4	pass	evidence/figures.png	Mười hai loại rượu, mỗi loại một bóng dáng riêng vẽ tay: Gạo +1, Nếp +2, Thuốc +3, Đế +5, Nhạt 0, Ngâm +7, Mơ +1, Đục (ẩn), Ly Của Khách (= say hiện tại của khách), Cay +4, Cồn +9, Nước Lọc −3.
-F5	pass	evidence/iteration-5-countdown.png	Nhịp ra luật đếm theo ván, không theo ly khách uống: bảng trên trái ghi "Khách ra luật sau 2 ván" ở ván 1, "Ván sau khách ra luật" ở ván 2, rồi ván 3 là Rót Nhầm kèm "chỉ ván này". Ván 4 bảng về lại Không luật. Chín luật, Mù Mờ và Tận Thế mở từ đêm 2 và đêm 3.
+F5	pass	evidence/iteration-6-wrong.png	Nhịp ra luật đếm theo ván: bảng đếm ngược rồi ván 3 ra luật kèm "chỉ ván này", ván 4 về lại Không luật. Rót Nhầm nay đặt cả hai thái cực: ảnh này có Đế +5, Cồn Chín Mươi +9 và Nước Lọc −3 cùng úp sấp. Chín luật, Mù Mờ và Tận Thế mở từ đêm 2 và đêm 3.
 F6	pass	evidence/look-late.png	Ảnh này ở ĐÊM 1/4, Ván 2/3, một chấm thắng. Trần khách đã lên 12 ở ván 2 đúng bảng 6/12/18. Ba ô nến đều tắt vì candleStart 0.
 F7	pass	evidence/iteration-5-play.png	Xu kiếm từ thắng, hòa và bỏ bài thừa. Chỉ còn một nút tiêu xu: Tráo ly, lần đầu mỗi ván miễn phí rồi 3/6/12, và chỉ bấm được trước khi úp ly. CHƯA KIỂM: xu dồn lại nhanh hơn chỗ tiêu — 14 xu ở trận 2 đêm 1.
 F8	pass	evidence/iteration-4-breath.png	Dập cộng 6 xu khi khách vượt trần từ 10 trở lên (overkillMargin nhân hệ số đêm) — có trong code, chưa bắt được ảnh. Hít Thở vẫn hạ say ngay và vẫn cắt vĩnh viễn 3 trần của bạn, nhưng nay qua lá bài chứ không mua bằng xu.
@@ -16,6 +16,7 @@ F12	pass	evidence/iteration-3-discard.png	Mở trận 1 lá (handStart 1), mỗi
 F13	pass	evidence/iteration-4-breath.png	Hít Thở hiện trên tay như lá bài thứ tám với huy hiệu ngưỡng 8 và mô tả "Hạ 8 say ngay. Trần của bạn mất vĩnh viễn 3." Cột phải không còn nút Hít thở nào.
 F14	pass	evidence/iteration-5-play.png	Chỉ còn nút Tráo ly, ghi "(đã úp ly)" và tắt khi ly đã úp; dấu ? ở góc mở bảng TRÁO LY [R]. Không còn nút Đổi luật, và không thao tác nào gọi được luật ra.
 F15	pass	evidence/iteration-5-countdown.png	Ván 1 và ván 2 (không luật) rót Rượu Thuốc +3, Rượu Nếp +2, Đế +5 và Rượu Gạo +1 — không có ly 0 hay −3 nào. Ván 3 có luật Rót Nhầm thì Nước Lọc −3 lên bàn đúng như luật nói. poolFor lọc abv <= 0 khi state.rule là none.
+F16	pass	evidence/iteration-6-wrong.png	Luật Rót Nhầm rót đúng một ly Nước Lọc (−3) và đúng một ly Cồn (+9); ly thứ ba rót thường. Cả ba úp sấp như nhau nên không đoán được ly nào là ly nào.
 S1	pass	evidence/look-choose.png	Ván ba ly úp sấp: hai ly úp, một ly thừa ngửa, chọn bằng 1/2/3 hoặc bấm chuột.
 S2	pass	evidence/look-late.png	Độ say vừa là trần vừa là điều kiện bài — 13/15 thì cả ba lá sáng.
 S3	pass	evidence/look-choose.png	Bài gate bằng độ say, lá chưa đủ ghi rõ "thiếu 1 say" và "thiếu 5 say".
@@ -32,6 +33,7 @@ S13	pass	evidence/iteration-4-play.png	Hai nút ghi "(đã úp ly)" và tắt h�
 S14	pass	evidence/iteration-4-help.png	Dấu ? trên nút mở bảng giải thích riêng cho nút đó.
 S15	pass	evidence/iteration-5-play.png	Luật đến đúng hẹn, nội dung ngẫu nhiên, sống một ván rồi tắt.
 S16	pass	evidence/iteration-5-countdown.png	Ly 0 và ly −3 chỉ xuất hiện ở ván có luật.
+S17	pass	index.html 7 cards	Không còn lá Rót Lại: kết quả của một lá bài là kết quả cuối.
 M1	pass	evidence/title.png	Màn hình mở ra tối, một bóng đèn thả thấp, ba ly trên bàn. Không có menu nào trước khi chơi.
 M2	missing	index.html 3 numbered discs	Không có chữ dạy, và con trỏ đi qua ly nào thì ly đó nhấc lên 12px — hai phần này có. KHÔNG CÓ phần ba ly nhấp nháy theo thứ tự 1 2 3; thay vào đó mỗi ly có một đĩa số cố định dưới chân, luôn hiện.
 M3	pass	evidence/look-reach.png	Bấm ly 2 và tay bạn vào khung từ mép dưới, với tới ly.
