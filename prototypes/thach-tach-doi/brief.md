@@ -3,6 +3,7 @@
 ## In your words
 "https://www.blockpuzzle.dev/ cook ra 1 bản như này, nhưng ít kinh di hơn"
 "tôi muốn có 1 thuật toán để đảm bảo sinh ra những level có thể giải được, và phải có gợi ý"
+After play: "bổ sung mục daily challenge, bảng xếp hạng, sắp xếp  theo thời gian"
 
 **Pitch:** Xếp những miếng thạch biết cười vào khay cho kín; miếng nào to quá thì tách làm đôi, thành hai bé thạch vui vẻ. *(guessed)*
 
@@ -44,6 +45,8 @@ Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xế
 - [x] Giỏ ngủ cho miếng dư
 - [ ] Nét mặt và âm thanh vui, có nút tắt tiếng
 - [x] Hoàn tác (cả lần tách) và chơi lại màn
+- [x] Thử thách hằng ngày: mỗi ngày một màn chung, tính giờ, mỗi gợi ý cộng 30 giây, tính lần xong đầu tiên
+- [x] Bảng xếp hạng theo ngày và của riêng tôi, xếp theo thời gian từ nhanh đến chậm; bảng chung khi mở từ link claude.ai
 
 ## Keep
 -
@@ -53,8 +56,7 @@ Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xế
 - Tên, hình, nhân vật và giao diện của Block Puzzle gốc
 
 ## Out of scope
-- Bảng xếp hạng online: needs a server
-- Thử thách hằng ngày: change it after play
+- Chống gian lận điểm: needs a server
 - Kiểm tra trên điện thoại thật: cảm ứng có nhưng chưa kiểm tra
 
 ## Build order

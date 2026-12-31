@@ -9,6 +9,7 @@ window.CONFIG = {
   journey_levels: { value: 10, min: 3, max: 30, step: 1 },      // levels before the ending
   solutions_easy: { value: 6, min: 1, max: 60, step: 1 },       // most answers a one-cut level may have: fewer is harder
   solutions_hard: { value: 60, min: 5, max: 300, step: 5 },     // the same for two-cut levels
+  hint_penalty: { value: 30, min: 0, max: 120, step: 5 },       // seconds a hint adds in the daily challenge
   snap_reach: { value: 0.6, min: 0.3, max: 1, step: 0.05 },     // cells: how far off a drop still snaps
   swipe_length: { value: 0.5, min: 0.2, max: 1.5, step: 0.1 },  // cells: the shortest stroke that cuts
   swipe_reach: { value: 0.65, min: 0.3, max: 1.5, step: 0.05 }, // cells: how far off a seam a stroke still finds it
@@ -27,6 +28,16 @@ window.CONFIG = {
     { n: 5, cuts: 2, decoys: 1, min: 4, max: 6 },
     { n: 6, cuts: 1, decoys: 1, min: 4, max: 7 },
     { n: 6, cuts: 1, decoys: 2, min: 4, max: 7 },
+    { n: 6, cuts: 2, decoys: 1, min: 5, max: 7 },
+  ],
+  // The daily challenge, Sunday first: gentle on Monday, hardest at the weekend.
+  daily: [
+    { n: 6, cuts: 2, decoys: 1, min: 5, max: 7 },
+    { n: 5, cuts: 1, decoys: 1, min: 3, max: 6 },
+    { n: 5, cuts: 1, decoys: 2, min: 4, max: 6 },
+    { n: 6, cuts: 1, decoys: 1, min: 4, max: 7 },
+    { n: 6, cuts: 1, decoys: 2, min: 4, max: 7 },
+    { n: 5, cuts: 2, decoys: 1, min: 4, max: 6 },
     { n: 6, cuts: 2, decoys: 1, min: 5, max: 7 },
   ],
 };

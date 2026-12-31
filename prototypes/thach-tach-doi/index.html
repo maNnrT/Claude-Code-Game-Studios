@@ -18,6 +18,7 @@
 <script src="config.js"></script>
 <script src="logic.js"></script>
 <script src="art.js"></script>
+<script src="board.js"></script>
 <script>
 'use strict';
 // The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
@@ -69,7 +70,7 @@ const pressed = code => hit.has(code); // true for one step after the key goes d
 addEventListener('keydown', e => {
   startAudio();
   if (!e.repeat) { down.add(e.code); hit.add(e.code); }
-  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.code === 'Space' || e.code === 'Tab' && scene === 'board' || e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => down.delete(e.code));
 // Pointer moves wait here in logical coordinates; the step reads them, so play stays on the step.
@@ -120,7 +121,7 @@ const SOUND = {
 // ---- The save: the journey and the level reached. A blocked storage only loses the save. ------
 const SAVE = 'thach-tach-doi';
 function load() { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (_) { return {}; } }
-function save() { try { localStorage.setItem(SAVE, JSON.stringify({ journey: state.journey, level: state.level, hints: state.hints })); } catch (_) { /* play goes on unsaved */ } }
+function save() { if (state.daily) return; try { localStorage.setItem(SAVE, JSON.stringify({ journey: state.journey, level: state.level, hints: state.hints })); } catch (_) { /* play goes on unsaved */ } }
 
 // ---- The level: built, laid out, changed ----------------------------------------------------
 const L = Logic, A = Art, INK = '#4a2a14', CREAM = '#fff6e6', BASKET = { x: 1120, y: 634 };
@@ -135,10 +136,30 @@ function makeLevel(journey, level) {
   for (let k = 0; k < 3; k++) { const made = L.generate(journey * 1000003 + level * 7919 + k * 15485863, spec); if (made) return made; }
   return L.FALLBACK[4]; // never seen in 1200 test levels, and solvable all the same
 }
-function startLevel(level) {
-  const made = makeLevel(state.journey, level), n = made.n, u = Math.min(92, 408 / n), slots = made.items.length + made.cuts;
+// ---- The daily challenge: one level a day, the same for everybody ------------------------------
+const dayName = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => (/^\d{4}-\d{2}-\d{2}$/.test(params.get('day') || '') ? params.get('day') : dayName(new Date()));
+const dateOf = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d); };
+const shiftDay = (day, by) => { const d = dateOf(day); d.setDate(d.getDate() + by); return dayName(d); };
+const showDay = day => `${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dateOf(day).getDay()]} ${day.slice(8)}/${day.slice(5, 7)}`;
+const showTime = ms => { const t = Math.round(ms / 100), m = Math.floor(t / 600); return `${m}:${String(Math.floor(t % 600 / 10)).padStart(2, '0')}.${t % 10}`; };
+function makeDaily(day) {
+  const row = CONFIG.daily[dateOf(day).getDay()], spec = { ...row, maxSolutions: row.cuts > 1 ? tune.solutions_hard : tune.solutions_easy };
+  for (let k = 0; k < 6; k++) { const made = L.generate(Number(day.replace(/-/g, '')) * 31 + k * 15485863, spec); if (made) return made; }
+  return L.FALLBACK[4];
+}
+/** Opens a day's challenge; once it has a result, playing it again is only for fun. */
+function beginDaily(day) {
+  scene = 'play'; startLevel(state.level, day); state.fun = !!Board.mine(day);
+  const was = Board.open(day); if (!state.fun) { state.clock = was.ms / 1000; state.hintsHere = was.hints; }
+  say(state.fun ? 'Chơi cho vui, không tính giờ' : `Mỗi gợi ý cộng ${tune.hint_penalty} giây`);
+}
+const dailyMs = () => Math.round((state.clock + state.hintsHere * tune.hint_penalty) * 10) * 100;
+
+function startLevel(level, daily = null) {
+  const made = daily ? makeDaily(daily) : makeLevel(state.journey, level), n = made.n, u = Math.min(92, 408 / n), slots = made.items.length + made.cuts;
   Object.assign(state, {
-    level, n, u, x0: W / 2 - n * u / 2, y0: 336 - n * u / 2, cuts: made.cuts, cutsAll: made.cuts, slots,
+    level, daily, fun: false, clock: 0, saved: 0, n, u, x0: W / 2 - n * u / 2, y0: 336 - n * u / 2, cuts: made.cuts, cutsAll: made.cuts, slots,
     items: made.items.map((it, i) => newItem(it, i, i)), past: [], held: null, cutting: false, focus: null, swipe: null,
     hint: null, hintsHere: 0, full: false, done: false, doneAt: 0, msg: '', msgAt: 0, open: 0, lesson: null, sparks: [], started: state.t,
   });
@@ -147,7 +168,7 @@ function startLevel(level) {
   state.rest = Math.min(46, ...state.items.map(it => Math.min(154 / it.w, (468 / rows - 18) / it.h)));
   for (const it of state.items) { const p = home(it); it.px = p.x; it.py = p.y - 60 - it.slot * 14; it.u = p.u; it.v = 2; }
   refreshLesson(); save();
-  say(level === 1 ? 'Kéo các bé thạch vào khay cho thật kín' : level === 2 ? 'Có bé to quá! Bấm Dao rồi tách bé ra làm đôi' : made.cuts > 1 ? `Khay này cần tách ${made.cuts} lần` : 'Nhìn kỹ rồi hãy tách nhé');
+  say(daily ? '' : level === 1 ? 'Kéo các bé thạch vào khay cho thật kín' : level === 2 ? 'Có bé to quá! Bấm Dao rồi tách bé ra làm đôi' : made.cuts > 1 ? `Khay này cần tách ${made.cuts} lần` : 'Nhìn kỹ rồi hãy tách nhé');
 }
 function newItem(it, slot, color) {
   const { w, h } = L.size(it.cells);
@@ -187,7 +208,7 @@ function dropSpot(it) {
 function remember(was) { state.past.push({ cuts: state.cuts, items: state.items.map(i => ({ ...i, ...(was && was.id === i.id ? { x: was.x, y: was.y } : {}) })) }); }
 function changed() {
   state.hint = null; state.full = filled() === state.n * state.n; refreshLesson();
-  if (state.full && !state.done && state.items.every(i => !loose(i))) { state.done = true; state.doneAt = state.t; SOUND.win(); events.push('win'); state.gained = `Màn ${state.level}`; }
+  if (state.full && !state.done && state.items.every(i => !loose(i))) { state.done = true; state.doneAt = state.t; SOUND.win(); events.push('win'); state.gained = state.daily ? 'Thử thách' : `Màn ${state.level}`; if (state.daily && !state.fun) Board.finish(state.daily, dailyMs(), state.hintsHere); }
 }
 function kick(it, k = 1) { it.v += tune.wobble_kick * k; }
 function sparkle(x, y, color, count) { for (let i = 0; i < count; i++) { const a = i / count * 6.283 + state.t, v = 90 + (i * 37 % 90); state.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, color, r: 5 + i % 4 * 2, star: i % 2 === 0 }); } }
@@ -225,6 +246,8 @@ function undo() {
   state.cuts = was.cuts; state.focus = null; state.cutting = false; SOUND.back(); say('Đã lùi một bước'); changed();
 }
 
+const keepClock = () => { if (state.daily && !state.fun && !state.done) Board.keepOpen(state.daily, Math.round(state.clock * 1000), state.hintsHere); };
+
 // ---- Hints: worked out from the board as it stands, clearer at each press ----------------------
 function askHint() {
   if (state.done || state.held) return;
@@ -233,7 +256,7 @@ function askHint() {
   if (!state.hint) {
     const step = L.hint(state.n, state.items, state.cuts);
     if (!step) return say('Thử chơi lại màn này nhé');
-    state.hint = { ...step, shown: 0 }; state.hints++; state.hintsHere++; save();
+    state.hint = { ...step, shown: 0 }; state.hintsHere++; if (state.daily) keepClock(); else state.hints++; save();
   }
   const h = state.hint; h.shown++; SOUND.hint(); events.push('hint');
   if (h.do === 'place') {
@@ -256,7 +279,7 @@ function askHint() {
 /** What the pointing hand shows on the two lessons. */
 function refreshLesson() {
   state.lesson = null;
-  if (state.level > 2 || state.full) return;
+  if (state.daily || state.level > 2 || state.full) return;
   if (state.level === 1) { if (!filled()) { const s = L.hint(state.n, state.items, 0); if (s && s.do === 'place') state.lesson = s; } return; }
   if (state.cuts) { const r = L.solve(state.n, new Uint8Array(state.n * state.n), state.items, state.cuts), c = r.first && r.first.find(s => s.cut !== undefined); if (c) state.lesson = { do: 'cut', id: c.parent, cut: c.cut }; }
 }
@@ -267,17 +290,21 @@ const BUTTONS = [
   { id: 'undo', label: 'Lùi', key: 'KeyZ', x: 644, y: 612, w: 122, h: 66 }, { id: 'again', label: 'Lại', key: 'KeyR', x: 776, y: 612, w: 122, h: 66 },
 ];
 const MUTE = { x: 1212, y: 14, w: 48, h: 44 }, NEXT = { x: W / 2 - 130, y: 404, w: 260, h: 68 };
-const TITLE_GO = { x: W / 2 - 150, y: 468, w: 300, h: 76 }, TITLE_NEW = { x: W / 2 - 120, y: 560, w: 240, h: 50 };
+const TITLE_GO = { x: W / 2 - 310, y: 468, w: 300, h: 76 }, TITLE_NEW = { x: W / 2 - 280, y: 560, w: 240, h: 50 };
+const TITLE_DAY = { x: W / 2 + 10, y: 468, w: 300, h: 76 }, TITLE_BOARD = { x: W / 2 + 40, y: 560, w: 240, h: 50 };
+const CARD = { x: W / 2 - 370, y: 24, w: 740, h: 672 }, TAB_DAY = { x: 300, y: 104, w: 330, h: 46 }, TAB_MINE = { x: 650, y: 104, w: 330, h: 46 };
+const PREV = { x: 330, y: 164, w: 56, h: 44 }, NEXT_DAY = { x: 894, y: 164, w: 56, h: 44 };
+const BOARD_BACK = { x: 300, y: 614, w: 150, h: 58 }, BOARD_PLAY = { x: 464, y: 614, w: 250, h: 58 }, BOARD_POST = { x: 728, y: 614, w: 252, h: 58 };
 const END_GO = { x: W / 2 - 280, y: 470, w: 270, h: 66 }, END_NEW = { x: W / 2 + 10, y: 470, w: 270, h: 66 };
 const inside = (p, r) => p.x >= r.x && p.y >= r.y && p.x <= r.x + r.w && p.y <= r.y + r.h;
 function press(id) {
   if (state.done || state.held) return;
   if (id === 'hint') askHint();
   if (id === 'undo') undo();
-  if (id === 'again') { SOUND.back(); const h = state.hintsHere; startLevel(state.level); state.hintsHere = h; }
+  if (id === 'again') { SOUND.back(); const { hintsHere, clock: spent, fun } = state; startLevel(state.level, state.daily); Object.assign(state, { hintsHere, clock: spent, fun }); }
   if (id === 'cut') {
     if (state.cutting) { state.cutting = false; state.focus = null; return say('Cất dao rồi'); }
-    if (state.level === 1) return say('Màn này chưa cần tách đâu');
+    if (!state.daily && state.level === 1) return say('Màn này chưa cần tách đâu');
     if (state.full) return say('Khay kín rồi, không cần tách nữa');
     if (!state.cuts) return say('Hết lượt tách. Lùi lại sẽ được trả lượt');
     state.cutting = true; state.hint = null; SOUND.pick(); say('Chọn một bé ngoài khay để tách');
@@ -344,8 +371,10 @@ function onUp(p, cancel) {
 }
 function next() {
   SOUND.pick();
+  if (state.daily) return openBoard(state.daily);
   if (state.level === tune.journey_levels) { state.level++; save(); scene = 'results'; } else startLevel(state.level + 1);
 }
+function openBoard(day) { state.board = { day, mine: false }; scene = 'board'; }
 function begin(level, journey = state.journey) { state.journey = journey; if (level === 1) state.hints = 0; scene = 'play'; startLevel(level); }
 /** Moves pieces to where they belong and lets the jelly wobble. */
 function animate(dt) {
@@ -367,7 +396,7 @@ function panel(r, fill, edge, lit) {
   ctx.fillStyle = edge; A.round(ctx, r.x, r.y, r.w, r.h, 18); ctx.fill(); ctx.fillStyle = fill; A.round(ctx, r.x, r.y, r.w, r.h - 5, 17); ctx.fill();
   if (lit) { ctx.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * Math.sin(state.t * 6)})`; ctx.lineWidth = 5; A.round(ctx, r.x - 3, r.y - 3, r.w + 6, r.h + 6, 21); ctx.stroke(); }
 }
-function button(r, label, size, main) { panel(r, main ? '#2f62a6' : CREAM, main ? '#1c4175' : '#c9a877', false); text(label, r.x + r.w / 2, r.y + r.h / 2 - 1, size, main ? '#fff' : INK); }
+function button(r, label, size, main) { panel(r, main ? '#2f62a6' : '#f6e0b6', main ? '#1c4175' : '#c39a5f', false); text(label, r.x + r.w / 2, r.y + r.h / 2 - 1, size, main ? '#fff' : INK); }
 function mute() { panel(MUTE, CREAM, '#c9a877'); A.icon(ctx, 'sound', MUTE.x + 23, MUTE.y + 20, 1, INK, muted); }
 function seam(it, c, color, width, dash) {
   const u = it.u, a = c.from - 0.16, b = c.to + 0.16; ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.setLineDash(dash); ctx.beginPath();
@@ -420,7 +449,8 @@ function drawPlay() {
     if (b.id === 'cut') { ctx.fillStyle = off ? '#8f7a62' : '#c93f42'; ctx.beginPath(); ctx.arc(b.x + b.w - 20, iy, 14, 0, 7); ctx.fill(); text(`${state.cuts}`, b.x + b.w - 20, iy + 1, 18, '#fff'); }
   }
   // The top: the level, how full the tray is, the sound.
-  panel({ x: 24, y: 14, w: 132, h: 44 }, CREAM, '#c9a877'); text(`Màn ${state.level}`, 90, 34, 24, INK);
+  panel({ x: 24, y: 14, w: 132, h: 44 }, CREAM, '#c9a877'); text(state.daily ? showDay(state.daily) : `Màn ${state.level}`, 90, 34, state.daily ? 21 : 24, INK);
+  if (state.daily && !state.fun) { panel({ x: 168, y: 14, w: 150, h: 44 }, CREAM, '#c9a877'); text(showTime(dailyMs()), 243, 34, 23, INK); }
   const all = state.n * state.n, got = filled(); panel({ x: W / 2 - 110, y: 10, w: 220, h: 42 }, CREAM, '#c9a877');
   ctx.fillStyle = '#e7d3b1'; A.round(ctx, W / 2 - 96, 21, 112, 14, 7); ctx.fill(); if (got) { ctx.fillStyle = '#5aa53a'; A.round(ctx, W / 2 - 96, 21, Math.max(14, 112 * got / all), 14, 7); ctx.fill(); }
   text(`${got}/${all}`, W / 2 + 62, 29, 22, INK); mute();
@@ -440,13 +470,41 @@ function drawPlay() {
   for (const p of state.sparks) { ctx.globalAlpha = 1 - p.t / 0.9; if (p.star) A.star(ctx, p.x, p.y, p.r * 1.5, '#fff3b0', p.t * 5); else { ctx.strokeStyle = p.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
   if (state.done && state.t - state.doneAt > 1.1) {
     const y = Math.min(1, (state.t - state.doneAt - 1.1) * 4); ctx.globalAlpha = y; panel({ x: W / 2 - 220, y: 196, w: 440, h: 296 }, CREAM, '#c9a877');
-    text('Khay đầy thơm phức!', W / 2, 254, 34, INK); [-1, 0, 1].forEach(i => A.star(ctx, W / 2 + i * 64, 316 - (i ? 0 : 8), 26, i + 2 <= 3 - Math.min(2, state.hintsHere) ? '#f7b52c' : '#dcc7a2', i * 0.2));
-    text(state.hintsHere ? `Đã dùng ${state.hintsHere} gợi ý` : 'Không cần gợi ý nào!', W / 2, 372, 21, '#6d4526'); button(NEXT, state.level === tune.journey_levels ? 'Về đích' : 'Màn tiếp', 28, true); ctx.globalAlpha = 1;
+    text(state.daily ? 'Xong thử thách!' : 'Khay đầy thơm phức!', W / 2, 254, 34, INK); if (state.daily && !state.fun) text(showTime(dailyMs()), W / 2, 314, 46, '#2f62a6'); else [-1, 0, 1].forEach(i => A.star(ctx, W / 2 + i * 64, 316 - (i ? 0 : 8), 26, i + 2 <= 3 - Math.min(2, state.hintsHere) ? '#f7b52c' : '#dcc7a2', i * 0.2));
+    text(state.daily && !state.fun && state.hintsHere ? `Đã cộng ${state.hintsHere * tune.hint_penalty} giây cho ${state.hintsHere} gợi ý` : state.hintsHere ? `Đã dùng ${state.hintsHere} gợi ý` : 'Không cần gợi ý nào!', W / 2, 372, 21, '#6d4526'); button(NEXT, state.daily ? 'Bảng xếp hạng' : state.level === tune.journey_levels ? 'Về đích' : 'Màn tiếp', 28, true); ctx.globalAlpha = 1;
   }
 }
 /** Five friends in a row, for the title and the ending. */
 const FRIENDS = [[[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [2, 0], [2, 1]]];
 function friends(y, u) { let x = W / 2 - 13.4 * u / 2; FRIENDS.forEach((f, i) => { const { w, h } = L.size(f), hop = Math.abs(Math.sin(state.t * 2.4 + i * 0.8)) * 14; A.jelly(ctx, f, x, y - h * u - hop, u, i, { mood: i % 2 ? 'giggle' : 'happy', style: i, t: state.t, squash: hop < 3 ? 0.12 : -0.03 }); x += (w + 0.6) * u; }); }
+
+const canPost = day => Board.status === 'on' && !!Board.mine(day) && !Board.posted(day);
+/** The board: a day's players or this player's days, always fastest first. */
+function drawBoard() {
+  const b = state.board, now = today();
+  ctx.drawImage(PAINT, 0, 0, W, H); panel(CARD, CREAM, '#c9a877'); text('Bảng xếp hạng', W / 2, 66, 38, INK);
+  for (const [r, label, on] of [[TAB_DAY, 'Theo ngày', !b.mine], [TAB_MINE, 'Của tôi', b.mine]]) { ctx.fillStyle = on ? '#2f62a6' : '#ead8b8'; A.round(ctx, r.x, r.y, r.w, r.h, 14); ctx.fill(); text(label, r.x + r.w / 2, r.y + 24, 22, on ? '#fff' : INK); }
+  if (b.mine) text('Các ngày của bạn, nhanh nhất đứng đầu', W / 2, 187, 20, '#6d4526');
+  else {
+    text(b.day === now ? `Hôm nay, ${showDay(b.day)}` : showDay(b.day), W / 2, 187, 25, INK);
+    for (const [r, s, on] of [[PREV, -1, true], [NEXT_DAY, 1, b.day < now]]) { ctx.strokeStyle = on ? INK : '#d9c4a0'; ctx.lineWidth = 5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); const x = r.x + r.w / 2; ctx.moveTo(x - s * 6, r.y + 11); ctx.lineTo(x + s * 6, r.y + 22); ctx.lineTo(x - s * 6, r.y + 33); ctx.stroke(); }
+  }
+  const all = (b.mine ? Object.entries(Board.myDays()).map(([day, r]) => ({ name: showDay(day), ...r })).sort((p, q) => p.ms - q.ms || p.at - q.at) : Board.day(b.day)).map((r, i) => ({ ...r, rank: i + 1 }));
+  // Seven rows; a player further down still sees their own as the last.
+  const rows = all.slice(0, 7), own = all.find(r => r.me); if (own && own.rank > 7) rows[6] = own;
+  text('Hạng', 340, 230, 18, '#6d4526'); text(b.mine ? 'Ngày' : 'Người chơi', 400, 230, 18, '#6d4526', 'left'); text('Gợi ý', 750, 230, 18, '#6d4526'); text('Thời gian', 940, 230, 18, '#6d4526', 'right');
+  rows.forEach((r, i) => {
+    const y = 250 + i * 43; ctx.fillStyle = r.me ? '#ffdf94' : i % 2 ? '#fbecd2' : '#f5e2c1'; A.round(ctx, 306, y, 668, 39, 11); ctx.fill();
+    if (r.rank < 4) A.star(ctx, 340, y + 19, 17, ['#f7b52c', '#b9c3cd', '#d99a62'][r.rank - 1]); text(`${r.rank}`, 340, y + 21, r.rank < 4 ? 15 : 20, INK);
+    text(r.name, 400, y + 20, 21, INK, 'left'); text(`${r.hints}`, 750, y + 20, 21, INK); text(showTime(r.ms), 940, y + 20, 23, INK, 'right');
+  });
+  if (!rows.length) { A.jelly(ctx, FRIENDS[2], W / 2 - 72, 300, 48, 6, { style: 0, mood: 'happy', t: state.t }); text(b.mine ? 'Bạn chưa xong thử thách nào' : b.day === now ? 'Chưa có ai, bạn là người đầu tiên nhé!' : 'Ngày này chưa có kết quả', W / 2, 440, 23, INK); }
+  const note = Board.note || { wait: 'Đang nối bảng chung...', lost: 'Chưa nối được bảng chung, đây là kết quả trên máy này', off: 'Kết quả trên máy này. Bảng chung có khi mở game từ link claude.ai', on: canPost(b.day) && !b.mine ? 'Ghi bảng thì người mở được trang này sẽ thấy tên và thời gian của bạn' : 'Chỉ tính lần xong đầu tiên mỗi ngày' }[Board.status];
+  text(note, W / 2, 581, 18, '#6d4526');
+  button(BOARD_BACK, 'Về', 24); button(BOARD_PLAY, Board.mine(now) ? 'Chơi lại cho vui' : 'Chơi hôm nay', 24, true);
+  if (!b.mine && canPost(b.day)) button(BOARD_POST, Board.busy ? 'Đang ghi...' : 'Ghi lên bảng', 24, true);
+  mute();
+}
 
 // ---- Scenes: title, play, results; nothing runs on a clock, so there is no pause ----------------
 function reset() {
@@ -470,19 +528,21 @@ const scenes = {
   title: {
     update(dt) {
       state.t += dt; menuPointer();
-      if (pressed('Enter') || pressed('Space') || clicked(TITLE_GO)) begin(state.level); else if (state.level > 1 && (pressed('KeyN') || clicked(TITLE_NEW))) begin(1);
+      if (pressed('Enter') || pressed('Space') || clicked(TITLE_GO)) begin(state.level); else if (pressed('KeyD') || clicked(TITLE_DAY)) { if (Board.mine(today())) openBoard(today()); else beginDaily(today()); } else if (pressed('KeyB') || clicked(TITLE_BOARD)) openBoard(today()); else if (state.level > 1 && (pressed('KeyN') || clicked(TITLE_NEW))) begin(1);
     },
     draw() {
       ctx.drawImage(PAINT, 0, 0, W, H); friends(300, 58);
       ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = '#5b2c12'; ctx.font = `700 76px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(TITLE, W / 2, 366); ctx.restore(); text(TITLE, W / 2, 366, 76, '#fff3dc');
       ctx.fillStyle = 'rgba(74,42,20,0.9)'; A.round(ctx, W / 2 - 330, 414, 660, 38, 19); ctx.fill(); text('Kéo thạch vào khay cho kín. Bé nào to quá thì tách đôi!', W / 2, 434, 21, CREAM);
-      button(TITLE_GO, state.level > 1 ? `Chơi tiếp màn ${state.level}` : 'Chơi', 32, true); if (state.level > 1) button(TITLE_NEW, 'Lại từ màn 1', 22);
-      ctx.fillStyle = 'rgba(74,42,20,0.9)'; A.round(ctx, W / 2 - 400, 646, 800, 40, 20); ctx.fill(); text('Chuột hoặc ngón tay: kéo thả      C: dao      H: gợi ý      Z: lùi      R: lại      M: tiếng', W / 2, 667, 19, CREAM); mute();
+      button(TITLE_GO, state.level > 1 ? `Chơi tiếp màn ${state.level}` : 'Chơi', 29, true); if (state.level > 1) button(TITLE_NEW, 'Lại từ màn 1', 22);
+      button(TITLE_DAY, Board.mine(today()) ? 'Hôm nay: đã xong' : 'Thử thách hôm nay', 27, true); button(TITLE_BOARD, 'Bảng xếp hạng', 22);
+      ctx.fillStyle = 'rgba(74,42,20,0.9)'; A.round(ctx, W / 2 - 430, 646, 860, 40, 20); ctx.fill(); text('Chuột hoặc ngón tay: kéo thả    C: dao    H: gợi ý    Z: lùi    R: lại    M: tiếng    D: hôm nay    B: bảng', W / 2, 667, 18, CREAM); mute();
     },
   },
   play: {
     update(dt) {
       state.t += dt;
+      if (state.daily && !state.done) { state.clock += dt; if (state.clock - state.saved > 1) { state.saved = state.clock; keepClock(); } }
       for (const q of queue) {
         if (state.held) state.held.far = Math.max(state.held.far, Math.hypot(q.x - state.held.x, q.y - state.held.y));
         pointer.x = q.x; pointer.y = q.y; pointer.touch = q.touch; if (state.swipe) { state.swipe.x1 = q.x; state.swipe.y1 = q.y; }
@@ -490,10 +550,22 @@ const scenes = {
       }
       if (state.done) { if (state.t - state.doneAt > 1.1 && (pressed('Enter') || pressed('Space') || clicked(NEXT))) return next(); }
       else for (const b of BUTTONS) if (pressed(b.key)) press(b.id);
-      if (pressed('Escape')) { if (state.focus || state.cutting) { state.focus = null; state.cutting = false; state.swipe = null; say('Cất dao rồi'); } else { save(); scene = 'title'; } }
+      if (pressed('Escape')) { if (state.focus || state.cutting) { state.focus = null; state.cutting = false; state.swipe = null; say('Cất dao rồi'); } else { save(); keepClock(); scene = 'title'; } }
       animate(dt);
     },
     draw: drawPlay,
+  },
+  board: {
+    update(dt) {
+      state.t += dt; menuPointer(); const b = state.board, now = today();
+      if (pressed('Escape') || clicked(BOARD_BACK)) { scene = 'title'; return; }
+      if (pressed('Tab') || clicked(TAB_DAY) || clicked(TAB_MINE)) b.mine = clicked(TAB_MINE) || (!clicked(TAB_DAY) && !b.mine);
+      if (!b.mine && (pressed('ArrowLeft') || clicked(PREV))) b.day = shiftDay(b.day, -1);
+      if (!b.mine && b.day < now && (pressed('ArrowRight') || clicked(NEXT_DAY))) b.day = shiftDay(b.day, 1);
+      if (pressed('Enter') || clicked(BOARD_PLAY)) return beginDaily(now);
+      if (!b.mine && clicked(BOARD_POST) && canPost(b.day)) Board.post(b.day);
+    },
+    draw: drawBoard,
   },
   results: {
     update(dt) {
