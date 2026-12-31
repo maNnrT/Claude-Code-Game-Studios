@@ -1,0 +1,42 @@
+time	2026-12-31 09:15:53
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: thạch trong bóng, bo tròn, màu trái cây; bàn bếp gỗ buổi sáng, nắng xiên. Mỗi dáng khối có nét mặt riêng. Mọi thứ đều vẽ, không emoji. *(guessed)*	
+checklist	L2	unlisted	-	References: Block Puzzle của 혐규 (khay, số lần cắt có hạn, dọn phần dư).	
+checklist	L3	unlisted	-	View: 2D · Camera: cố định, khay vừa cửa sổ. *(guessed)*	
+checklist	F1	unlisted	-	Thuật toán sinh màn từ lời giải, bộ giải kiểm tra lại: màn nào cũng giải được, và phải tách mới giải được	
+checklist	F2	unlisted	-	Gợi ý 3 mức tính từ khay hiện tại, báo được ngõ cụt và lần tách sai	
+checklist	F3	unlisted	-	Kéo thả hít vào ô, có bóng mờ báo chỗ đặt	
+checklist	F4	unlisted	-	Tách thạch, giới hạn số lần	
+checklist	F5	unlisted	-	Giỏ ngủ cho miếng dư	
+checklist	F6	unlisted	-	Nét mặt và âm thanh vui, có nút tắt tiếng	
+checklist	F7	unlisted	-	Hoàn tác (cả lần tách) và chơi lại màn	
+checklist	M1	unlisted	-	Màn 1: khay 4x4 và 5 miếng thạch, 3 miếng vừa khít, 2 miếng dư đem đi ngủ trong giỏ.	
+checklist	M2	unlisted	-	Màn 2 đưa ra con dao và một lần tách.	
+checklist	M3	unlisted	-	Hai màn này làm tay; từ màn 3 là tự sinh.	
+checklist	M4	unlisted	-	*(guessed)*	
+checklist	C1	unlisted	-	Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xếp kín được.	
+checklist	C2	unlisted	-	Làm lại miễn phí.	
+checklist	C3	unlisted	-	Các màn sau khay to hơn (đến 6x6) và có 2 lần tách.	
+checklist	C4	unlisted	-	*(guessed)*	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+saved	play	0	localstorage	thach-tach-doi
+scene	play	1	play
+digits	log	bold 18px "Baloo 2", Nunito, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif	proportional	4.412
+digits	log	bold 24px "Baloo 2", Nunito, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif	proportional	5.883
+digits	log	bold 22px "Baloo 2", Nunito, "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif	proportional	5.393
+measure	step-time	play	0.058	3.800	242
+lane	play	stop	4.0	231
+uncaught	play	0
+text	play	canvas	1086,693,1154,711	27.0	10.76	inside	Giỏ ngủ
+text	play	canvas	397,634,438,651	31.5	3.85	inside	Dao
+text	play	canvas	458,635,469,650	27.0	4.10	inside	0
+text	play	canvas	553,633,607,655	31.5	11.99	inside	Gợi ý
+text	play	canvas	703,633,733,651	31.5	11.99	inside	Lùi
+text	play	canvas	835,633,864,655	31.5	11.99	inside	Lại
+text	play	canvas	54,22,125,42	36.0	11.99	inside	Màn 1
+text	play	canvas	670,19,734,39	31.5	11.99	inside	10/16
+text	play	canvas	501,71,778,93	31.5	10.09	inside	Thử bé đang sáng này xem
+screen	play	drawn
+shot	play	prototypes/thach-tach-doi/evidence/play.png
+responds	changed	64

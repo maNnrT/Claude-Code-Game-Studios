@@ -1,0 +1,115 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-31 09:15:53"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: thạch trong bóng, bo tròn, màu trái cây; bàn bếp gỗ buổi sáng, nắng xiên. Mỗi dáng khối có nét mặt riêng. Mọi thứ đều vẽ, không emoji. *(guessed)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/cut.png"
+    item: "References: Block Puzzle của 혐규 (khay, số lần cắt có hạn, dọn phần dư)."
+  - id: L3
+    result: pass
+    evidence: "evidence/level10.png"
+    item: "View: 2D · Camera: cố định, khay vừa cửa sổ. *(guessed)*"
+  - id: F1
+    result: pass
+    evidence: "logic.js:169"
+    item: "Thuật toán sinh màn từ lời giải, bộ giải kiểm tra lại: màn nào cũng giải được, và phải tách mới giải được"
+  - id: F2
+    result: pass
+    evidence: "logic.js:206"
+    item: "Gợi ý 3 mức tính từ khay hiện tại, báo được ngõ cụt và lần tách sai"
+  - id: F3
+    result: pass
+    evidence: "index.html:177"
+    item: "Kéo thả hít vào ô, có bóng mờ báo chỗ đặt"
+  - id: F4
+    result: pass
+    evidence: "evidence/cut.png"
+    item: "Tách thạch, giới hạn số lần"
+  - id: F5
+    result: pass
+    evidence: "evidence/win.png"
+    item: "Giỏ ngủ cho miếng dư"
+  - id: F6
+    result: not_run
+    mark: not assessed
+    why: "Faces are on play.png; the sounds and mute are built but nobody has heard them"
+    evidence: "index.html:108"
+    item: "Nét mặt và âm thanh vui, có nút tắt tiếng"
+  - id: F7
+    result: pass
+    evidence: "index.html:221"
+    item: "Hoàn tác (cả lần tách) và chơi lại màn"
+  - id: M1
+    result: pass
+    evidence: "evidence/win.png"
+    item: "Màn 1: khay 4x4 và 5 miếng thạch, 3 miếng vừa khít, 2 miếng dư đem đi ngủ trong giỏ."
+  - id: M2
+    result: pass
+    evidence: "evidence/cut.png"
+    item: "Màn 2 đưa ra con dao và một lần tách."
+  - id: M3
+    result: pass
+    evidence: "index.html:130"
+    item: "Hai màn này làm tay; từ màn 3 là tự sinh."
+  - id: M4
+    result: not_run
+    mark: not assessed
+    why: "A mark, not an item"
+    item: "*(guessed)*"
+  - id: C1
+    result: pass
+    evidence: "logic.js:169"
+    item: "Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xếp kín được."
+  - id: C2
+    result: pass
+    evidence: "index.html:273"
+    item: "Làm lại miễn phí."
+  - id: C3
+    result: pass
+    evidence: "evidence/level10.png"
+    item: "Các màn sau khay to hơn (đến 6x6) và có 2 lần tách."
+  - id: C4
+    result: not_run
+    mark: not assessed
+    why: "A mark, not an item"
+    item: "*(guessed)*"
+measures:
+  - id: step-time
+    value: 3.800
+    unit: ms
+    by: browser
+    detail: "mean 0.058 ms, slowest 3.800 ms, 242 steps"

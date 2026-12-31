@@ -1,0 +1,18 @@
+L1	pass	evidence/play.png	Glossy fruit jellies with faces on a sunlit wooden table
+L2	pass	evidence/cut.png	Tray, limited cuts and leftovers, all in its own art
+L3	pass	evidence/level10.png	2D, still camera, everything in the window
+F1	pass	logic.js:169	1200 generated levels: every answer replayed cell by cell, none solvable with fewer cuts
+F2	pass	logic.js:206	320 spoiled boards solved by following hints only; lift and join both used
+F3	pass	index.html:177	Mouse drags dropped 9 px off snapped into place
+F4	pass	evidence/cut.png	Cut by a mouse stroke; the counter goes down
+F5	pass	evidence/win.png	Leftovers asleep in the basket
+F6	not_assessed	index.html:108	Faces are on play.png; the sounds and mute are built but nobody has heard them
+F7	pass	index.html:221	Undoing a cut gave the piece and the cut back; restart rebuilds the level
+M1	pass	evidence/win.png	Level 1 played by mouse: three in, two to the basket
+M2	pass	evidence/cut.png	Level 2 gives the knife and one cut
+M3	pass	index.html:130	Levels 1 and 2 by hand, then the generator
+M4	not_assessed	-	A mark, not an item
+C1	pass	logic.js:169	From level 3 each cut is needed, and every such piece has two or more places to cut
+C2	pass	index.html:273	Restart costs nothing
+C3	pass	evidence/level10.png	6x6 with 2 cuts at level 10
+C4	not_assessed	-	A mark, not an item
