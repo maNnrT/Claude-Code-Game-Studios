@@ -202,7 +202,7 @@ function generate(seed, spec) {
 
 /** The next step from any state. items: { id, cells, whole, parent?, x, y } with x null when it
  *  is out of the tray; parent is the uncut item. Returns one of
- *  { do: 'place', id, x, y } { do: 'cut', id, cut } { do: 'lift', id } { do: 'join', parent } or null. */
+ *  { do: 'place', id, x, y } { do: 'cut', id, cut, half, x, y } (that half then goes to x, y) { do: 'lift', id } { do: 'join', parent } or null. */
 function hint(n, items, cuts) {
   const CAP = 1500000;
   const from = kept => {
@@ -216,7 +216,7 @@ function hint(n, items, cuts) {
     const p = steps.find(s => s.cut === undefined && items.some(i => i.id === s.id));
     if (p) return { do: 'place', id: p.id, x: p.x, y: p.y };
     const c = steps.find(s => s.cut !== undefined);
-    return { do: 'cut', id: c.parent, cut: c.cut };
+    return { do: 'cut', id: c.parent, cut: c.cut, half: c.id.slice(-1), x: c.x, y: c.y };
   };
   let r = from(inTray);
   if (r) return go(r);

@@ -4,6 +4,7 @@
 "https://www.blockpuzzle.dev/ cook ra 1 bản như này, nhưng ít kinh di hơn"
 "tôi muốn có 1 thuật toán để đảm bảo sinh ra những level có thể giải được, và phải có gợi ý"
 After play: "bổ sung mục daily challenge, bảng xếp hạng, sắp xếp  theo thời gian"
+After play: "gợi ý thì phải gợi ý miếng nào ở chỗ nào luôn"
 
 **Pitch:** Xếp những miếng thạch biết cười vào khay cho kín; miếng nào to quá thì tách làm đôi, thành hai bé thạch vui vẻ. *(guessed)*
 
@@ -39,7 +40,7 @@ Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xế
 
 ## Features
 - [x] Thuật toán sinh màn từ lời giải, bộ giải kiểm tra lại: màn nào cũng giải được, và phải tách mới giải được
-- [x] Gợi ý 3 mức tính từ khay hiện tại, báo được ngõ cụt và lần tách sai
+- [x] Gợi ý chỉ luôn miếng nào đặt ở chỗ nào (và tách theo đường nào), tính từ khay hiện tại, báo được ngõ cụt và lần tách sai
 - [x] Kéo thả hít vào ô, có bóng mờ báo chỗ đặt
 - [x] Tách thạch, giới hạn số lần
 - [x] Giỏ ngủ cho miếng dư

@@ -248,7 +248,7 @@ function undo() {
 
 const keepClock = () => { if (state.daily && !state.fun && !state.done) Board.keepOpen(state.daily, Math.round(state.clock * 1000), state.hintsHere); };
 
-// ---- Hints: worked out from the board as it stands, clearer at each press ----------------------
+// ---- Hints: worked out from the board as it stands, one press shows the piece and its place ----------------------
 function askHint() {
   if (state.done || state.held) return;
   state.focus = null; state.cutting = false; state.swipe = null;
@@ -260,13 +260,11 @@ function askHint() {
   }
   const h = state.hint; h.shown++; SOUND.hint(); events.push('hint');
   if (h.do === 'place') {
-    if (h.shown === 1) return say('Thử bé đang sáng này xem');
-    if (h.shown === 2) return say('Chỗ của bé là đây');
+    if (h.shown === 1) return say('Đặt bé đang sáng vào chỗ này. Bấm lần nữa để đặt giúp');
     remember(); const it = byId(h.id); say('Vừa khít!'); return place(it, h.x, h.y);
   }
   if (h.do === 'cut') {
-    if (h.shown === 1) return say('Bé đang sáng này cần tách đôi');
-    if (h.shown === 2) return say('Tách theo đường nét đứt này');
+    if (h.shown === 1) return say('Tách bé đang sáng theo nét đứt, rồi đặt vào chỗ này');
     return cut(byId(h.id), h.cut);
   }
   if (h.do === 'lift') {
@@ -307,7 +305,7 @@ function press(id) {
     if (!state.daily && state.level === 1) return say('Màn này chưa cần tách đâu');
     if (state.full) return say('Khay kín rồi, không cần tách nữa');
     if (!state.cuts) return say('Hết lượt tách. Lùi lại sẽ được trả lượt');
-    state.cutting = true; state.hint = null; SOUND.pick(); say('Chọn một bé ngoài khay để tách');
+    state.cutting = true; if (state.hint && state.hint.do !== 'cut') state.hint = null; SOUND.pick(); say('Chọn một bé ngoài khay để tách');
   }
 }
 /** The topmost piece under a point, with a little room round small ones. */
@@ -412,9 +410,14 @@ function drawItem(it) {
 /** Zzz, drawn as strokes. */
 function snore(it) { const m = middle(it); ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; for (let i = 0; i < 2; i++) { const p = (state.t * 0.5 + i * 0.5 + it.color * 0.3) % 1, x = m.x + 16 + p * 12, y = it.py - 4 - p * 34, s = 5 + p * 5; ctx.globalAlpha = Math.sin(p * Math.PI); ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.lineTo(x + s, y + s); ctx.stroke(); } ctx.globalAlpha = 1; }
 function drawHint() {
-  const h = state.hint; if (!h || h.shown < 2) return;
+  const h = state.hint; if (!h || (h.do !== 'place' && h.do !== 'cut')) return;
   const it = byId(h.id); if (!it) return;
-  if (h.do === 'place') A.jelly(ctx, it.cells, state.x0 + h.x * state.u, state.y0 + h.y * state.u, state.u, it.color, { alpha: 0.45 + 0.2 * Math.sin(state.t * 5), mood: 'none', flat: true });
+  const cells = h.do === 'cut' ? L.norm(L.cutsOf(it.cells)[h.cut][h.half]).cells : it.cells, { w, h: tall } = L.size(cells);
+  A.jelly(ctx, cells, state.x0 + h.x * state.u, state.y0 + h.y * state.u, state.u, it.color, { alpha: 0.5 + 0.18 * Math.sin(state.t * 5), mood: 'none', flat: true });
+  if (!state.held && !state.focus) { // a dotted path walks from the piece to its place
+    const m = middle(it), x = state.x0 + (h.x + w / 2) * state.u, y = state.y0 + (h.y + tall / 2) * state.u, far = Math.hypot(x - m.x, y - m.y), n = Math.floor(far / 24);
+    for (let i = 0; i < n; i++) { const k = (i + state.t * 1.5 % 1) / n, near = Math.min(k, 1 - k) * far; if (near < 34) continue; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(m.x + (x - m.x) * k, m.y + (y - m.y) * k, 6.5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(m.x + (x - m.x) * k, m.y + (y - m.y) * k, 4.5, 0, 7); ctx.fill(); }
+  }
   if (h.do === 'cut') { const c = L.cutsOf(it.cells)[h.cut]; seam(it, c, INK, 7, []); seam(it, c, '#fff', 4, [7, 8]); }
 }
 function drawLesson() {
