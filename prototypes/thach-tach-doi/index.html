@@ -11,6 +11,13 @@
   html, body { margin: 0; height: 100%; background: #7d4c27; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; }
   canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ask { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(60, 35, 15, .55); font: 18px/1.4 system-ui, sans-serif; color: #4a2c17; }
+  .ask form { box-sizing: border-box; width: min(400px, 92vw); padding: 22px; border-radius: 20px; background: #fff6e4; }
+  .ask label { font-weight: 700; font-size: 21px; } .ask p { margin: 10px 0 16px; font-size: 16px; }
+  .ask input { box-sizing: border-box; width: 100%; margin-top: 10px; padding: 11px 14px; font: inherit; color: inherit; background: #fff; border: 2px solid #c9a877; border-radius: 12px; }
+  .ask div { display: flex; gap: 10px; justify-content: flex-end; }
+  .ask button { padding: 11px 18px; font: inherit; font-weight: 700; color: inherit; background: #ead8b8; border: 0; border-radius: 12px; cursor: pointer; } .ask button:last-child { background: #f7b52c; }
+  .ask :focus-visible { outline: 3px solid #2f62a6; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -481,10 +488,10 @@ function drawPlay() {
 const FRIENDS = [[[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 0], [0, 1], [1, 1], [1, 2]], [[1, 0], [0, 1], [1, 1], [2, 1]], [[0, 0], [0, 1], [0, 2]], [[0, 0], [1, 0], [2, 0], [2, 1]]];
 function friends(y, u) { let x = W / 2 - 13.4 * u / 2; FRIENDS.forEach((f, i) => { const { w, h } = L.size(f), hop = Math.abs(Math.sin(state.t * 2.4 + i * 0.8)) * 14; A.jelly(ctx, f, x, y - h * u - hop, u, i, { mood: i % 2 ? 'giggle' : 'happy', style: i, t: state.t, squash: hop < 3 ? 0.12 : -0.03 }); x += (w + 0.6) * u; }); }
 
-const canPost = day => Board.status === 'on' && !!Board.mine(day) && !Board.posted(day);
+const canPost = day => Board.takes(day) && !!Board.mine(day) && !Board.posted(day);
 /** The board: a day's players or this player's days, always fastest first. */
 function drawBoard() {
-  const b = state.board, now = today();
+  const b = state.board, now = today(); Board.load(b.day);
   ctx.drawImage(PAINT, 0, 0, W, H); panel(CARD, CREAM, '#c9a877'); text('Bảng xếp hạng', W / 2, 66, 38, INK);
   for (const [r, label, on] of [[TAB_DAY, 'Theo ngày', !b.mine], [TAB_MINE, 'Của tôi', b.mine]]) { ctx.fillStyle = on ? '#2f62a6' : '#ead8b8'; A.round(ctx, r.x, r.y, r.w, r.h, 14); ctx.fill(); text(label, r.x + r.w / 2, r.y + 24, 22, on ? '#fff' : INK); }
   if (b.mine) text('Các ngày của bạn, nhanh nhất đứng đầu', W / 2, 187, 20, '#6d4526');
@@ -502,7 +509,7 @@ function drawBoard() {
     text(r.name, 400, y + 20, 21, INK, 'left'); text(`${r.hints}`, 750, y + 20, 21, INK); text(showTime(r.ms), 940, y + 20, 23, INK, 'right');
   });
   if (!rows.length) { A.jelly(ctx, FRIENDS[2], W / 2 - 72, 300, 48, 6, { style: 0, mood: 'happy', t: state.t }); text(b.mine ? 'Bạn chưa xong thử thách nào' : b.day === now ? 'Chưa có ai, bạn là người đầu tiên nhé!' : 'Ngày này chưa có kết quả', W / 2, 440, 23, INK); }
-  const note = Board.note || { wait: 'Đang nối bảng chung...', lost: 'Chưa nối được bảng chung, đây là kết quả trên máy này', off: 'Kết quả trên máy này. Bảng chung có khi mở game từ link claude.ai', on: canPost(b.day) && !b.mine ? 'Ghi bảng thì người mở được trang này sẽ thấy tên và thời gian của bạn' : 'Chỉ tính lần xong đầu tiên mỗi ngày' }[Board.status];
+  const note = Board.note || { wait: 'Đang nối bảng chung...', lost: 'Chưa nối được bảng chung, đây là kết quả trên máy này', off: 'Kết quả của bạn trên máy này', on: canPost(b.day) && !b.mine ? 'Ghi bảng thì người mở được trang này sẽ thấy tên và thời gian của bạn' : 'Chỉ tính lần xong đầu tiên mỗi ngày' }[Board.status];
   text(note, W / 2, 581, 18, '#6d4526');
   button(BOARD_BACK, 'Về', 24); button(BOARD_PLAY, Board.mine(now) ? 'Chơi lại cho vui' : 'Chơi hôm nay', 24, true);
   if (!b.mine && canPost(b.day)) button(BOARD_POST, Board.busy ? 'Đang ghi...' : 'Ghi lên bảng', 24, true);

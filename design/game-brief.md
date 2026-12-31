@@ -5,6 +5,7 @@
 "tôi muốn có 1 thuật toán để đảm bảo sinh ra những level có thể giải được, và phải có gợi ý"
 After play: "bổ sung mục daily challenge, bảng xếp hạng, sắp xếp  theo thời gian"
 After play: "gợi ý thì phải gợi ý miếng nào ở chỗ nào luôn"
+After play: "deploy lên vercel", "Kèm bảng điểm chung"
 
 **Pitch:** Xếp những miếng thạch biết cười vào khay cho kín; miếng nào to quá thì tách làm đôi, thành hai bé thạch vui vẻ. *(guessed)*
 
@@ -47,7 +48,7 @@ Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xế
 - [ ] Nét mặt và âm thanh vui, có nút tắt tiếng
 - [x] Hoàn tác (cả lần tách) và chơi lại màn
 - [x] Thử thách hằng ngày: mỗi ngày một màn chung, tính giờ, mỗi gợi ý cộng 30 giây, tính lần xong đầu tiên
-- [x] Bảng xếp hạng theo ngày và của riêng tôi, xếp theo thời gian từ nhanh đến chậm; bảng chung khi mở từ link claude.ai
+- [x] Bảng xếp hạng theo ngày và của riêng tôi, xếp theo thời gian từ nhanh đến chậm; bảng chung trên bản Vercel (người chơi tự nhập tên) và khi mở từ link claude.ai
 
 ## Keep
 -
@@ -57,7 +58,7 @@ Từ màn 3 phải tính trước khi tách, vì tách sai chỗ là không xế
 - Tên, hình, nhân vật và giao diện của Block Puzzle gốc
 
 ## Out of scope
-- Chống gian lận điểm: needs a server
+- Chống gian lận điểm: máy chủ chỉ chặn số vô lý và ghi dồn dập, không chứng minh được thời gian
 - Kiểm tra trên điện thoại thật: cảm ứng có nhưng chưa kiểm tra
 
 ## Build order
